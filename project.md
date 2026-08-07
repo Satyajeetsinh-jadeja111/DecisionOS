@@ -1,21 +1,21 @@
 # DecisionOS — Project Handoff & Progress Log
 
-> **Purpose of this file:** a single, self-contained context document. Hand it to any AI or person and they will understand *what DecisionOS is*, *what has been built/decided so far*, *where everything lives*, and *what to do next* — without needing the original chat history.
+> **Purpose of this file:** a single, self-contained context document. Hand it to any AI or person and they will understand *what DecisionOS is*, *what has been decided so far*, *where everything lives*, and *what to do next* — without needing the original chat history.
 >
-> **Keep this file updated** after every significant piece of work (new docs, code, decisions, changes). It is the project's source of truth for status.
+> **Keep this file updated** after every significant piece of work. It is the project's source of truth for status.
 
 - **Project:** DecisionOS
 - **Tagline:** "The AI Operating System for Every Important Decision."
 - **Location:** `/home/test/DecisionOS/`
-- **Current phase:** Design / Blueprint (⚠️ **no application code written yet — design only**)
-- **Authoritative design:** **V2 Lean Blueprint** in [`docs-v2/`](docs-v2/). The original V1 blueprint in [`docs/`](docs/) is kept for reference and migration context only.
+- **Current phase:** Design frozen (**V2 Lean v2.0.0**) — repository initialized, **ready for Sprint 0**. ⚠️ *No application code yet.*
+- **Authoritative design:** **V2 Lean Blueprint** in [`docs-v2/`](docs-v2/). The earlier V1 blueprint was **superseded** (see Change Log); it must **not** be used as a build target.
 - **Last updated:** 2026-08-07
 
 ---
 
 ## 1. What DecisionOS Is (one paragraph)
 
-DecisionOS is an AI-powered **Decision Intelligence Platform** for high-stakes decisions (e.g. "Should I buy this property / invest in this startup / open a restaurant here?"). Unlike a chatbot or search engine, it does not just answer — it **researches hundreds of trusted sources, verifies evidence, reasons across it, and returns a transparent, evidence-backed recommendation with a confidence score and a full audit trail.** It is built as a **modular platform**: **Property Intelligence** is the first module, and any decision domain (business, agriculture, solar, healthcare, logistics, insurance, construction, finance, government) plugs in as a new module without changing the core.
+DecisionOS is an AI decision-intelligence product that answers one high-stakes question — **"Should I buy this property?"** — by researching trusted sources, verifying the evidence, reasoning across it, explaining *why*, highlighting risks, and recommending an action with a transparent **confidence band** (High / Medium / Low / Insufficient) and a full evidence trail. It is built **product-first**: Property Intelligence is the only domain in V1, on the smallest architecture that can grow into a multi-domain platform *after* product-market fit. Every claim is sourced; when the evidence isn't good enough, it says **"Insufficient Evidence"** rather than guessing.
 
 ---
 
@@ -23,115 +23,113 @@ DecisionOS is an AI-powered **Decision Intelligence Platform** for high-stakes d
 
 | Item | Status |
 |------|--------|
-| Vision & product design | ✅ Complete (documented) |
-| Technical architecture | ✅ Complete (documented) |
-| AI / multi-agent design | ✅ Complete (documented) |
-| Data / API / frontend design | ✅ Complete (documented) |
-| DevOps / security design | ✅ Complete (documented) |
-| Development plan (milestones/sprints) | ✅ Complete (documented) |
-| Application code | ❌ Not started (design phase only) |
-| Repository scaffolding | ❌ Not started |
+| Product direction (Founder Decision Pack) | ✅ Frozen |
+| V2 Lean architecture (18 docs) | ✅ Frozen at v2.0.0 |
+| Architecture Decision Records (15) | ✅ Complete |
+| Decision Quality Specification | ✅ Complete |
+| Sprint 0 plan + Engineering Readiness Review | ✅ Complete (**GO** for Sprint 0) |
+| Git repository + governance files | ✅ Initialized |
+| Application code / scaffolding | ❌ Not started (design phase) |
 | Infrastructure provisioned | ❌ Not started |
 
-**Next logical step:** resolve the P0 open decisions (§6), then scaffold the monorepo per `docs/12-folder-structure.md` and begin Sprint 0.1 in `docs/11-development-plan.md`.
+**Next logical step:** resolve open questions OQ-1/2/3/7 (see §6), then execute **Sprint 0** ([docs-v2/sprint-0.md](docs-v2/sprint-0.md)) — scaffold the monorepo per [docs-v2/15-folder-structure.md](docs-v2/15-folder-structure.md).
 
 ---
 
-## 3. What Has Been Produced (the blueprint)
+## 3. Where Everything Lives
 
-A complete **13-part technical blueprint** (design-only, no code) lives in [`docs/`](docs/). Read them in this order:
+**Authoritative blueprint:** [`docs-v2/`](docs-v2/00-README.md) — start at `00-README.md`. Key documents:
 
-| # | File | What it covers |
-|---|------|----------------|
-| — | [docs/00-README.md](docs/00-README.md) | Index, foundational defaults, **consolidated open decisions** |
-| 1 | [docs/01-vision.md](docs/01-vision.md) | Mission, market, personas, competition, business model, pricing, roadmap |
-| 2 | [docs/02-prd.md](docs/02-prd.md) | Features, workflows, user stories + acceptance criteria, permissions, edge/failure states, NFRs |
-| 3 | [docs/03-software-architecture.md](docs/03-software-architecture.md) | Layered architecture, services, Mermaid diagrams, module plugin contract |
-| 4 | [docs/04-ai-architecture.md](docs/04-ai-architecture.md) | Multi-agent system: every agent's I/O, prompts, failure recovery, parallel execution |
-| 5 | [docs/05-knowledge-graph.md](docs/05-knowledge-graph.md) | Entities, relationships, evidence, confidence, versioning, provenance |
-| 6 | [docs/06-database-design.md](docs/06-database-design.md) | PostgreSQL ER diagram, indexes, RLS, soft-delete, audit |
-| 7 | [docs/07-api-spec.md](docs/07-api-spec.md) | REST surface, async run flow, SSE, OpenAPI 3.1 excerpt |
-| 8 | [docs/08-frontend.md](docs/08-frontend.md) | Every screen, design tokens, dark mode, mobile, accessibility |
-| 9 | [docs/09-devops.md](docs/09-devops.md) | Docker, CI/CD, Kubernetes, AWS, observability, backups/DR |
-| 10 | [docs/10-security.md](docs/10-security.md) | RBAC, JWT/OAuth2, encryption, prompt-injection defense, STRIDE |
-| 11 | [docs/11-development-plan.md](docs/11-development-plan.md) | Milestones → sprints with objectives, tasks, deliverables, acceptance criteria |
-| 12 | [docs/12-folder-structure.md](docs/12-folder-structure.md) | Ideal monorepo layout + boundary rules |
-| 13 | [docs/13-coding-standards.md](docs/13-coding-standards.md) | Python, FastAPI, React, TypeScript, testing, git conventions |
+| Area | Document |
+|------|----------|
+| Product direction (source of truth) | [founder-decision-pack.md](docs-v2/founder-decision-pack.md) |
+| Blueprint index + defaults + open decisions | [00-README.md](docs-v2/00-README.md) |
+| Architecture (modular monolith) | [03-architecture.md](docs-v2/03-architecture.md) |
+| AI pipeline (4 roles) | [04-ai-pipeline.md](docs-v2/04-ai-pipeline.md) |
+| Data model (Postgres+JSONB+pgvector) | [05-data-model.md](docs-v2/05-data-model.md) |
+| Trust & Explainability | [06-trust-and-explainability.md](docs-v2/06-trust-and-explainability.md) |
+| Evaluation & Outcomes | [07-evaluation-and-outcomes.md](docs-v2/07-evaluation-and-outcomes.md) |
+| Safety & Security | [08-safety-and-security.md](docs-v2/08-safety-and-security.md) |
+| Cost Governance | [09-cost-governance.md](docs-v2/09-cost-governance.md) |
+| Connectors | [10-connectors.md](docs-v2/10-connectors.md) |
+| Decision Quality Specification | [decision-quality-specification.md](docs-v2/decision-quality-specification.md) |
+| Architecture Decision Records (15) | [adr/README.md](docs-v2/adr/README.md) |
+| What's locked & how to change it | [blueprint-freeze.md](docs-v2/blueprint-freeze.md) |
+| What to build first | [sprint-0.md](docs-v2/sprint-0.md) |
+| Are we ready to build? | [engineering-readiness-review.md](docs-v2/engineering-readiness-review.md) |
+| Lean → platform migration | [17-migration-path.md](docs-v2/17-migration-path.md) |
 
----
-
-## 4. Architecture at a Glance
-
-**Layers:** Frontend → API/Backend → AI Layer (multi-agent) → Research Layer (connectors) → Knowledge Layer (graph + evidence + vector) → Storage → Infrastructure.
-
-**Decision run pipeline:**
-`Planner → parallel Research Agents (legal, weather, maps, satellite, finance, news, court) → Fact Checker → Reasoning Agent → Reviewer (bounded re-plan loop) → Report Writer → (optional human review gate) → published result`, streamed live to the user via SSE.
-
-**Core rule:** *no claim without evidence, no evidence without provenance.* Every recommendation is traceable and carries a confidence score.
-
-**Modularity:** the core is domain-agnostic. A "Decision Module" registers its intake schema, entities, agents, scoring, and report template via a **module SDK** — adding a new domain requires **no core changes**.
+> **V1 note:** an earlier, platform-first V1 blueprint was produced and then **superseded** by V2 (see Change Log). It is retained only as historical reference and is **not** an authoritative source or a build target. Do not follow the V1 layout (`services/`, `packages/`, `modules/`, graph DB, multi-agent) — V2 replaces it.
 
 ---
 
-## 5. Chosen Technology Defaults
+## 4. Architecture at a Glance (V2 Lean)
 
-> These are recommended defaults selected so implementation isn't blocked. All are revisitable (see §6). Rationale is in [docs/00-README.md](docs/00-README.md).
+- **Shape:** modular monolith — exactly two runtimes, **`api`** + **`worker`** — sharing internal packages under `app/`. No microservices, no Kubernetes for the MVP.
+- **AI pipeline (4 roles):** `Planner → Research (tools/connectors, in parallel) → Reasoning + Verification → Report Generator`, streamed live via SSE. Specialists are tools+prompts, **not** autonomous agents.
+- **Data:** PostgreSQL + JSONB + pgvector — one datastore. **No graph database** (schema is graph-ready for later).
+- **Confidence:** qualitative **bands** computed by a deterministic rubric in the `trust` package — never chosen by a model.
+- **First-class subsystems:** Trust, Explainability, Evaluation (golden sets + regression + hallucination tracking), Outcome feedback, AI Safety (injection/PII/egress), Cost Governance.
+- **Core rules:** *no claim without evidence*; *treat all fetched content as untrusted data*; *all model/tool calls via the `llm_gateway`*; *all DB access via `store`, which sets the RLS org context in both `api` and `worker`*.
+
+---
+
+## 5. Chosen Technology Defaults (V2)
 
 | Area | Choice |
 |------|--------|
 | Backend | Python 3.12 + FastAPI (async, typed) |
-| Frontend | Next.js 15 (App Router) + React 19 + TypeScript + Tailwind |
-| Primary DB | PostgreSQL 16 (+ `pgvector`) |
-| Graph | Postgres + Apache AGE early → Neo4j at scale (behind a repository interface) |
-| Cache / Queue | Redis 7 + Celery (evaluate Temporal for long runs) |
+| Frontend | Next.js + React + TypeScript + Tailwind |
+| Datastore | PostgreSQL 16 + JSONB + **pgvector** (one engine; no graph) |
+| Cache / Queue | Redis 7 + a DB-backed run state-machine (**no Celery/Temporal** for MVP) |
 | Object storage | S3 (MinIO in dev) |
-| LLM strategy | Model-agnostic **LLM/Tool Gateway**; strong model for reasoning, cheap model for extraction |
-| Agent orchestration | LangGraph for the agent graph, executed on Celery |
-| Auth | JWT access + rotating refresh, OAuth2/OIDC SSO, Argon2id, MFA |
-| Tenancy | Shared DB + Row-Level Security (RLS); schema-per-tenant for enterprise |
-| Infra | Docker → Kubernetes (EKS) on AWS; Terraform IaC |
-| Repo | Monorepo (Turborepo + pnpm for JS, uv for Python) |
+| LLM strategy | Model-agnostic **LLM/Tool Gateway**; strong model to reason, cheap model to extract |
+| Auth | JWT access + rotating refresh (reuse detection), OAuth2/OIDC, Argon2id |
+| Tenancy | Shared DB + **Row-Level Security** (enforced in `api` and `worker`) |
+| Runtimes | **`api` + `worker`** (modular monolith) |
+| Deploy | Docker → single-region managed cloud (managed Postgres/Redis/container host); no K8s pre-Enterprise |
+| Repo | Monorepo; one `app/` Python package, `apps/web` frontend |
+
+Full rationale: [docs-v2/adr/](docs-v2/adr/README.md).
 
 ---
 
-## 6. Open Decisions to Resolve Before Coding
+## 6. Open Questions to Resolve (do not block Sprint 0)
 
-> Full ranked list at the bottom of [docs/00-README.md](docs/00-README.md). The **P0** items should be settled before Sprint 1.
+Tracked in [blueprint-freeze.md §6](docs-v2/blueprint-freeze.md):
 
-| Pri | Decision | Recommended default |
-|-----|----------|---------------------|
-| P0 | Graph store (Postgres+AGE vs Neo4j) | Start with AGE behind an abstraction |
-| P0 | Agent orchestration runtime (Celery vs Temporal vs LangGraph) | LangGraph flow on Celery; revisit Temporal at scale |
-| P0 | LLM provider posture (single vs multi-vendor) | Multi-vendor gateway from day 1 |
-| P0 | Tenancy isolation (shared-RLS vs schema/DB-per-tenant) | Shared + RLS now; schema-per-tenant for enterprise |
-| P1 | Evidence licensing / source ToS | Legal review per source; store license metadata on every evidence row |
-| P1 | Confidence model (heuristic vs learned) | Transparent heuristic now; log data to calibrate later |
-| P1 | Sync vs async runs | Async job + SSE stream (no long-blocking requests) |
-| P1 | Human-in-the-loop gate for high-stakes | Configurable per module; default review on high-impact |
-| P2 | Real-time collaboration (CRDT vs LWW) | LWW + presence first |
-| P2 | Billing engine | Stripe + usage metering |
-| P2 | Mobile (PWA vs React Native) | Responsive PWA first |
+| # | Question | Needed by |
+|---|----------|-----------|
+| OQ-1 | The specific 5–8 Property data sources (coverage + license) | Sprint 1 (M1.2) |
+| OQ-2 | LLM provider(s) behind the gateway | Sprint 1 |
+| OQ-3 | Embedding model + dimensions for pgvector | Sprint 1 |
+| OQ-4 | Managed cloud vendor | Before first prod deploy (Sprint 0 wk 1) |
+| OQ-5 | Report export priority (web vs PDF first) | M4 |
+| OQ-6 | Human-review trigger policy for MVP | M3 |
+| OQ-7 | Launch geography (drives licensable sources) | Sprint 1 |
+
+Any change to a frozen decision requires a new ADR via the [change-management process](docs-v2/blueprint-freeze.md#8-change-management-process-after-freeze).
 
 ---
 
 ## 7. Important Notes / Caveats
 
-- **Design-only:** nothing here is running code. The blueprint is the deliverable so far.
-- **Placeholder numbers:** market/TAM and pricing figures in [docs/01-vision.md](docs/01-vision.md) are **directional placeholders**, not verified — a funded business plan must substitute researched, sourced figures.
-- **Advisory, not executing:** DecisionOS gives decision *support*; by design it never executes financial transactions/trades/transfers and is not licensed legal or financial advice.
-- **Security posture:** all external/fetched content is treated as untrusted *data*, never instructions (prompt-injection defense) — see [docs/10-security.md](docs/10-security.md).
-- **Separate project:** DecisionOS is standalone and unrelated to the `price_tracker` project that the tooling environment was originally pointed at.
+- **Design-only:** no running code yet; the blueprint + governance are the deliverables so far.
+- **Placeholder numbers:** market/pricing figures in [docs-v2/01-vision-and-product.md](docs-v2/01-vision-and-product.md) are directional, not verified.
+- **Advisory, not executing:** DecisionOS is decision *support*; it never executes financial transactions and is not licensed legal/financial advice.
+- **Safety posture:** all external/fetched content is treated as untrusted *data*, never instructions — see [docs-v2/08-safety-and-security.md](docs-v2/08-safety-and-security.md).
+- **Separate project:** DecisionOS is standalone and unrelated to the `price_tracker` project the tooling environment originally pointed at.
 
 ---
 
 ## 8. How to Continue (for the next AI or developer)
 
-1. **Read** `docs/00-README.md` first, then the numbered docs in order.
-2. **Resolve** the P0 open decisions in §6 (record each as an ADR in `docs/adr/`).
-3. **Scaffold** the monorepo exactly as specified in `docs/12-folder-structure.md`.
-4. **Execute** `docs/11-development-plan.md` starting at Sprint 0.1 (repo + CI/CD + infra skeleton), then 0.2 (auth/tenancy), then M1 (core engine MVP — one Property decision end-to-end).
-5. **Follow** `docs/13-coding-standards.md` for all code (typed, tested, evidence-linked, gateway-only LLM access).
-6. **Update this file** (`project.md`) whenever you complete work, make a decision, or change direction, so the handoff stays accurate.
+1. **Read** [docs-v2/00-README.md](docs-v2/00-README.md) and the [Founder Decision Pack](docs-v2/founder-decision-pack.md) first, then the numbered V2 docs.
+2. **Resolve** OQ-1/2/3/7 (§6); record each decision as a new ADR in [docs-v2/adr/](docs-v2/adr/README.md).
+3. **Execute** [docs-v2/sprint-0.md](docs-v2/sprint-0.md) — scaffold the monorepo exactly per [docs-v2/15-folder-structure.md](docs-v2/15-folder-structure.md) (one `app/` package + `apps/web`), then auth + tenancy (RLS), worker plumbing, testing, CI/CD.
+4. **Follow** [docs-v2/16-coding-standards.md](docs-v2/16-coding-standards.md) and the [Decision Quality Specification](docs-v2/decision-quality-specification.md) for all code.
+5. **Do not** reintroduce V1 concepts (multi-agent runtime services, module SDK/marketplace, graph DB, `services/`/`packages/`/`modules/` layout) without an accepted ADR.
+6. **Update this file** whenever you complete work, make a decision, or change direction.
 
 ---
 
@@ -139,8 +137,9 @@ A complete **13-part technical blueprint** (design-only, no code) lives in [`doc
 
 | Date | Change |
 |------|--------|
-| 2026-08-07 | Created the full 13-part technical blueprint in `docs/` (design phase). Created this handoff file. No code yet. |
-| 2026-08-07 | Began M0 build (root scaffold files, git init) then paused it on request. |
+| 2026-08-07 | Created the V1 (platform-first) technical blueprint in `docs/` (design phase). Created this handoff file. No code. |
 | 2026-08-07 | Performed two architecture reviews (contradiction audit + strategic simplification review). |
-| 2026-08-07 | Produced the **V2 Lean Blueprint** (18 docs in `docs-v2/`), now the authoritative design: 4-role AI pipeline, modular monolith (`api`+`worker`), Postgres+JSONB+pgvector (no graph), confidence bands, and first-class Trust/Explainability/Evaluation/Outcome/Safety/Cost subsystems, with a migration path preserved. Property-only scope. Still no application code. |
-| 2026-08-07 | Produced the **pre-implementation (Sprint 0) engineering package** in `docs-v2/`: `founder-decision-pack.md`, `adr/` (15 ADRs + index), `decision-quality-specification.md`, `blueprint-freeze.md` (architecture frozen at **v2.0.0**, change-management process defined), `sprint-0.md` (task breakdown, DoD, risk register, ~95 pts), and `engineering-readiness-review.md` (**GO** for Sprint 0; overall 4.0/5). Open questions OQ-1..7 tracked in the freeze. Still no application code. |
+| 2026-08-07 | Produced the **V2 Lean Blueprint** (18 docs in `docs-v2/`) — now authoritative: 4-role pipeline, modular monolith (`api`+`worker`), Postgres+JSONB+pgvector (no graph), confidence bands, first-class Trust/Explainability/Evaluation/Outcome/Safety/Cost subsystems, migration path preserved. Property-only. **Superseded V1.** |
+| 2026-08-07 | Produced the pre-implementation package in `docs-v2/`: Founder Decision Pack, 15 ADRs, Decision Quality Spec, Blueprint Freeze (frozen **v2.0.0** + change process), Sprint 0 plan, Engineering Readiness Review (**GO**, 4.0/5). |
+| 2026-08-07 | Initialized the professional Git repository (LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, CHANGELOG, .editorconfig, .gitattributes, comprehensive .gitignore); branch `main`. |
+| 2026-08-07 | **Aligned repository to V2:** rewrote this handoff to be V2-authoritative; fixed `Makefile` and `.env.example` to the V2 layout (removed `services/api` paths); removed empty V1 scaffold directories (`services/`, `packages/`, `modules/`, `infra/k8s`, `infra/docker`). No V1-layout references remain in active files. |

@@ -17,6 +17,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `.editorconfig`,
   `.gitattributes`, and a comprehensive `.gitignore`.
 
+### Changed
+- Aligned the repository to the frozen **V2 Lean** architecture and removed all
+  references to the obsolete V1 layout:
+  - Rewrote `project.md` to be V2-authoritative (V1 referenced only as
+    superseded history; no longer instructs building the V1 layout).
+  - Updated `Makefile` to the V2 monolith layout (root-level Python commands,
+    `api`/`worker` services) — removed `services/api` paths.
+  - Updated `.env.example` config path reference to `app/core/config.py`.
+
+### Removed
+- Empty V1 scaffold directories: `services/`, `packages/`, `modules/`,
+  `infra/docker/`, `infra/k8s/`, `apps/web/app/`, `docs/adr/` (untracked; cleaned
+  from the working tree). `infra/k8s` also contradicted V2 (no Kubernetes for MVP).
+
 ### Planned (next)
 - Sprint 0 foundations per [docs-v2/sprint-0.md](docs-v2/sprint-0.md):
   repository scaffolding (`app/`, `apps/web/`), Docker, auth + tenancy (RLS),

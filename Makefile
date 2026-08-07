@@ -1,4 +1,10 @@
-.PHONY: help up down build logs api-shell test lint fmt typecheck web-dev
+# DecisionOS — developer task runner (V2 Lean layout).
+# Commands operate on the V2 monolith: one `app/` package (api + worker
+# entrypoints) at the repo root, and the `apps/web` frontend.
+# NOTE: targets assume the Sprint 0 scaffold exists (see docs-v2/sprint-0.md);
+# they are the intended interface, formalized by Sprint 0 task C3.
+
+.PHONY: help up down build logs api-shell worker-shell test lint fmt typecheck migrate web-dev
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -18,17 +24,23 @@ logs: ## Tail logs
 api-shell: ## Shell into the api container
 	docker compose exec api bash
 
+worker-shell: ## Shell into the worker container
+	docker compose exec worker bash
+
 test: ## Run backend tests
-	cd services/api && pytest
+	pytest
 
 lint: ## Lint backend
-	cd services/api && ruff check .
+	ruff check .
 
 fmt: ## Format backend
-	cd services/api && ruff format .
+	ruff format .
 
 typecheck: ## Type-check backend
-	cd services/api && mypy app
+	mypy app
+
+migrate: ## Apply database migrations
+	alembic upgrade head
 
 web-dev: ## Run the web app in dev mode
 	cd apps/web && npm run dev

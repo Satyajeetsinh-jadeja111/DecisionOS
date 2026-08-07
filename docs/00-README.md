@@ -1,4 +1,11 @@
-# DecisionOS — Technical Blueprint
+> # ⚠️ SUPERSEDED — V1 ARCHIVE (DO NOT BUILD FROM THIS)
+> This is the **original V1 (platform-first) blueprint**. It has been **superseded by the frozen V2 Lean architecture** in [`../docs-v2/`](../docs-v2/00-README.md) (see [`../docs-v2/blueprint-freeze.md`](../docs-v2/blueprint-freeze.md)).
+>
+> These documents are retained **only as historical/migration reference**. They are **not authoritative** and describe an **obsolete layout** (`services/`, `packages/`, `modules/`, a knowledge graph, a multi-agent runtime, a module SDK) that V2 deliberately replaces. **Do not implement anything from this folder.** For all current design, product scope, and build guidance, use [`../docs-v2/`](../docs-v2/00-README.md).
+
+---
+
+# DecisionOS — Technical Blueprint (V1 — superseded)
 
 > **The AI Operating System for Every Important Decision.**
 

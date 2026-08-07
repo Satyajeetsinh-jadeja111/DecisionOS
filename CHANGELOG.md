@@ -25,6 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Updated `Makefile` to the V2 monolith layout (root-level Python commands,
     `api`/`worker` services) — removed `services/api` paths.
   - Updated `.env.example` config path reference to `app/core/config.py`.
+  - Marked the V1 blueprint (`docs/`) as a **superseded, non-authoritative
+    archive** with a prominent banner in `docs/00-README.md`; retained for
+    historical/migration reference only (V2 docs continue to cite it).
 
 ### Removed
 - Empty V1 scaffold directories: `services/`, `packages/`, `modules/`,

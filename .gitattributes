@@ -1,0 +1,77 @@
+# DecisionOS .gitattributes
+# Normalize line endings and improve diffs/exports across platforms.
+
+# ------------------------------------------------------------------ defaults
+# Auto-detect text files and normalize to LF in the repository.
+* text=auto eol=lf
+
+# ------------------------------------------------------------------ source (text, LF)
+*.py      text eol=lf
+*.pyi     text eol=lf
+*.js      text eol=lf
+*.jsx     text eol=lf
+*.ts      text eol=lf
+*.tsx     text eol=lf
+*.mjs     text eol=lf
+*.cjs     text eol=lf
+*.json    text eol=lf
+*.jsonc   text eol=lf
+*.css     text eol=lf
+*.scss    text eol=lf
+*.html    text eol=lf
+*.md      text eol=lf
+*.txt     text eol=lf
+*.yml     text eol=lf
+*.yaml    text eol=lf
+*.toml    text eol=lf
+*.ini     text eol=lf
+*.cfg     text eol=lf
+*.sql     text eol=lf
+*.env.example text eol=lf
+
+# Shell scripts must stay LF even on Windows checkouts.
+*.sh      text eol=lf
+*.bash    text eol=lf
+
+# Windows scripts stay CRLF.
+*.bat     text eol=crlf
+*.cmd     text eol=crlf
+
+# Dockerfiles
+Dockerfile      text eol=lf
+Dockerfile.*    text eol=lf
+*.dockerfile    text eol=lf
+
+# ------------------------------------------------------------------ binary (never diff/normalize)
+*.png     binary
+*.jpg     binary
+*.jpeg    binary
+*.gif     binary
+*.ico     binary
+*.webp    binary
+*.pdf     binary
+*.woff    binary
+*.woff2   binary
+*.ttf     binary
+*.eot     binary
+*.zip     binary
+*.gz      binary
+*.tar     binary
+*.mp4     binary
+*.webm    binary
+
+# ------------------------------------------------------------------ language-aware diffs
+*.py      diff=python
+*.md      diff=markdown
+
+# ------------------------------------------------------------------ linguist / GitHub language stats
+docs/**        linguist-documentation
+docs-v2/**     linguist-documentation
+*.md           linguist-documentation
+
+# ------------------------------------------------------------------ export-ignore (exclude from `git archive` tarballs)
+.github/         export-ignore
+.gitattributes   export-ignore
+.gitignore       export-ignore
+.editorconfig    export-ignore
+tests/           export-ignore

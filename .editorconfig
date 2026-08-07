@@ -1,0 +1,56 @@
+# EditorConfig — https://editorconfig.org
+# Top-most EditorConfig file
+root = true
+
+# Defaults for all files
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# Python — 4 spaces, 100-col guide (see docs-v2/16-coding-standards.md)
+[*.py]
+indent_size = 4
+max_line_length = 100
+
+# JavaScript / TypeScript / JSON / CSS / HTML — 2 spaces
+[*.{js,jsx,ts,tsx,mjs,cjs,json,jsonc,css,scss,html}]
+indent_size = 2
+
+# YAML — 2 spaces (indentation is significant)
+[*.{yml,yaml}]
+indent_size = 2
+
+# Markdown — preserve trailing whitespace (used for line breaks)
+[*.md]
+trim_trailing_whitespace = false
+
+# Makefiles require real tabs
+[Makefile]
+indent_style = tab
+
+[*.mk]
+indent_style = tab
+
+# Go (if ever added) uses tabs
+[*.go]
+indent_style = tab
+
+# Shell scripts
+[*.sh]
+indent_size = 2
+
+# Dockerfiles
+[{Dockerfile,Dockerfile.*}]
+indent_size = 2
+
+# Reduce noise in generated/lock files
+[*.lock]
+insert_final_newline = false
+
+[{package-lock.json,pnpm-lock.yaml,yarn.lock,uv.lock}]
+trim_trailing_whitespace = false
+insert_final_newline = false

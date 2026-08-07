@@ -1,0 +1,51 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+> **Note:** the project is in the **design / pre-implementation** phase. Until
+> the first application release, entries track **architecture and documentation**
+> milestones. The architecture version is tracked separately in
+> [docs-v2/blueprint-freeze.md](docs-v2/blueprint-freeze.md).
+
+## [Unreleased]
+
+### Added
+- Professional repository governance: `LICENSE` (MIT), `README.md`,
+  `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `.editorconfig`,
+  `.gitattributes`, and a comprehensive `.gitignore`.
+
+### Planned (next)
+- Sprint 0 foundations per [docs-v2/sprint-0.md](docs-v2/sprint-0.md):
+  repository scaffolding (`app/`, `apps/web/`), Docker, auth + tenancy (RLS),
+  worker plumbing, testing, and CI/CD.
+
+---
+
+## Architecture & documentation history
+
+> Pre-code design milestones (dated), preserved for context.
+
+### 2026-08-07 — Engineering package frozen (Architecture V2 Lean v2.0.0)
+- **Added** Founder Decision Pack, 15 Architecture Decision Records,
+  Decision Quality Specification, Blueprint Freeze (with change-management
+  process), Sprint 0 plan, and Engineering Readiness Review (recommendation:
+  **GO** for Sprint 0).
+- **Frozen** the V2 Lean architecture at **v2.0.0** as the implementation
+  baseline.
+
+### 2026-08-07 — V2 Lean Blueprint
+- **Added** the 18-document V2 Lean blueprint in `docs-v2/`: 4-role AI pipeline,
+  modular monolith (`api` + `worker`), PostgreSQL + JSONB + pgvector (no graph),
+  qualitative confidence bands, and first-class Trust, Explainability,
+  Evaluation, Outcome-feedback, Safety, and Cost-Governance subsystems.
+- **Changed** the design direction from platform-first (V1) to product-first
+  (lean, PMF-focused).
+
+### 2026-08-07 — V1 Blueprint (reference)
+- **Added** the original 13-part technical blueprint in `docs/` and the
+  `project.md` handoff log. Retained for reference and migration context.
+
+[Unreleased]: https://example.com/decisionos/compare/main...HEAD

@@ -21,11 +21,12 @@ Every model/tool call passes through the `llm_gateway`, which delegates to `safe
 | **Auditability** | **Audit logging** of safety events (injections detected, redactions, blocked tool calls) |
 
 ### A.2 PII policy (the honest hard part)
-Property decisions inherently involve addresses and sometimes owner names — this is unavoidable input. Policy:
-- **Minimize:** send the model only the fields a step needs.
-- **Redact where feasible:** strip incidental PII (e.g., third-party names in fetched pages) before external calls.
-- **Isolate sensitive extraction:** prefer a self-hosted/cheaper model for the most sensitive extraction so raw PII need not leave our boundary.
-- **Contract:** DPAs with any LLM/data providers; no training on our data.
+The MVP LLM provider is the **Google Gemini API — a hosted external service** ([ADR-0016](adr/0016-gemini-mvp-provider.md)); we do **not** run local/self-hosted models. Therefore all model input necessarily leaves our boundary, and PII protection is handled **before** the Gemini call, not by keeping inference in-house. Property decisions inherently involve addresses and sometimes owner names — this is unavoidable input. Policy:
+- **Minimize:** send the model only the fields a step needs (never the full record).
+- **Redact before the gateway call:** strip incidental PII (e.g., third-party names in fetched pages) before any Gemini request. This is the MVP substitute for the previously-considered self-hosted-extraction approach, which is out of scope (no local AI).
+- **Provider data-retention / DPA:** use the Gemini **API** tier under terms with **no training on our data** and appropriate retention (distinct from consumer Gemini); a DPA with Google is required. Configure/verify retention controls.
+- **API-key protection:** `DECISIONOS_GEMINI_API_KEY` comes from the secret store, is server-side only (never exposed to `apps/web`), and is never logged.
+- **Egress:** the Gemini API endpoint is on the egress allow-list; the model path has no other egress ([A.4](#a4-ssrf--egress-guard)).
 - **Transparency:** the report/UI states what data was used and retention.
 
 ### A.3 Prompt-injection defense flow

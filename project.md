@@ -84,7 +84,7 @@ DecisionOS is an AI decision-intelligence product that answers one high-stakes q
 | Datastore | PostgreSQL 16 + JSONB + **pgvector** (one engine; no graph) |
 | Cache / Queue | Redis 7 + a DB-backed run state-machine (**no Celery/Temporal** for MVP) |
 | Object storage | S3 (MinIO in dev) |
-| LLM strategy | Model-agnostic **LLM/Tool Gateway**; strong model to reason, cheap model to extract |
+| LLM strategy | **Google Gemini API** (hosted; not local AI) behind the provider-agnostic **`app/llm_gateway`** — Gemini Pro reasons, Gemini Flash extracts (ADR-0016). Adapter built in M1.2 |
 | Auth | JWT access + rotating refresh (reuse detection), OAuth2/OIDC, Argon2id |
 | Tenancy | Shared DB + **Row-Level Security** (enforced in `api` and `worker`) |
 | Runtimes | **`api` + `worker`** (modular monolith) |
@@ -144,5 +144,6 @@ Any change to a frozen decision requires a new ADR via the [change-management pr
 | 2026-08-07 | Produced the pre-implementation package in `docs-v2/`: Founder Decision Pack, 15 ADRs, Decision Quality Spec, Blueprint Freeze (frozen **v2.0.0** + change process), Sprint 0 plan, Engineering Readiness Review (**GO**, 4.0/5). |
 | 2026-08-08 | Established the append-only engineering journal `docs-v2/development-log.md`. |
 | 2026-08-08 | **Implemented M0.1 (Repository Foundation).** `app/` monolith (api+worker), health endpoints, structured JSON logging, error handling, Docker + Compose, CI (lint/type/test/eval-gate/scan/build; deploy disabled per OQ-4), pre-commit, import-linter boundaries, Next.js shell. Verified locally: ruff/mypy-strict/import-linter/pytest(8)/eval-gate + frontend npm ci/typecheck/lint/build. First milestone entry recorded in the development log. **Stopped for approval before M0.2.** |
+| 2026-08-08 | **Gemini provider correction (docs + config only; no client code).** Resolved OQ-2: **Google Gemini API** is the MVP LLM provider (hosted, not local AI) behind the provider-agnostic `app/llm_gateway`. Added [ADR-0016](docs-v2/adr/0016-gemini-mvp-provider.md); removed "self-hosted model" PII language (now redaction-before-Gemini); named `DECISIONOS_LLM_PROVIDER`/`GEMINI_API_KEY`/`GEMINI_MODEL`/`GEMINI_MODEL_REASONING` in settings + `.env.example` (no key, no SDK, no calls). Gemini adapter deferred to M1.2. M0.1 commit untouched; M0.2 not started. |
 | 2026-08-07 | Initialized the professional Git repository (LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, CHANGELOG, .editorconfig, .gitattributes, comprehensive .gitignore); branch `main`. |
 | 2026-08-07 | **Aligned repository to V2:** rewrote this handoff to be V2-authoritative; fixed `Makefile` and `.env.example` to the V2 layout (removed `services/api` paths); removed empty V1 scaffold directories (`services/`, `packages/`, `modules/`, `infra/k8s`, `infra/docker`). No V1-layout references remain in active files. |

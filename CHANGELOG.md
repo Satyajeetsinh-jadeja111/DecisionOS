@@ -48,6 +48,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `package-lock.json`; backend test suite; eval-gate placeholder.
 - Development log entry appended for M0.1 (docs-v2/development-log.md).
 
+### Changed — LLM provider decision (Gemini)
+- Resolved OQ-2: **Google Gemini API** is the MVP LLM provider (hosted external
+  API — **not** local AI), accessed only through the provider-agnostic
+  `app/llm_gateway` boundary. Added [ADR-0016](docs-v2/adr/0016-gemini-mvp-provider.md);
+  ADR-0009 remains valid (not superseded).
+- Removed "self-hosted/local model" PII language from the safety and
+  cost-governance docs; PII handling is now minimization/redaction **before** the
+  Gemini call, plus provider retention/DPA and egress controls.
+- Added provider configuration names (no client, no SDK, no API calls):
+  `DECISIONOS_LLM_PROVIDER`, `DECISIONOS_GEMINI_API_KEY` (secret, blank),
+  `DECISIONOS_GEMINI_MODEL`, `DECISIONOS_GEMINI_MODEL_REASONING` — in
+  `app/core/config.py` and `.env.example`. Gemini adapter deferred to M1.2.
+
 ### Planned (next)
 - M0.2 (Auth & Tenancy): DB schema + Alembic, JWT/refresh/OAuth, RBAC, RLS in
   api + worker with an automated cross-tenant isolation test.

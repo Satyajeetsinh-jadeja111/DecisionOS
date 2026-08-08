@@ -7,6 +7,8 @@ services:
       context: .
       dockerfile: Dockerfile
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    # env_file forwards all DECISIONOS_* config, incl. the Gemini settings from
+    # M1.2 (ADR-0016). Secrets live in .env / the secret store — never in this file.
     env_file: .env
     ports:
       - "8000:8000"
@@ -42,6 +44,8 @@ services:
     build:
       context: ./apps/web
       dockerfile: Dockerfile
+    # The web app deliberately does NOT use env_file: it only receives NEXT_PUBLIC_*
+    # values and must never see the Gemini API key or other backend secrets.
     environment:
       - NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/v1
     ports:

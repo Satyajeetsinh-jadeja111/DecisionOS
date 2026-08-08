@@ -18,4 +18,6 @@ Route **all** model and tool access through a single **`llm_gateway`** package. 
 - ⚠️ The gateway is a critical shared dependency → must be well-tested and not become a god-object (keep concerns as sub-modules).
 
 ## Future Migration
-The gateway is where future defenses (classifier-based injection detection, per-tenant model routing, self-hosted models) and new providers plug in without touching the pipeline ([04 §4.5](../04-ai-pipeline.md), [08](../08-safety-and-security.md), [17](../17-migration-path.md)).
+The gateway is where future defenses (classifier-based injection detection, per-tenant model routing) and new providers plug in without touching the pipeline ([04 §4.5](../04-ai-pipeline.md), [08](../08-safety-and-security.md), [17](../17-migration-path.md)).
+
+> **Clarification (2026-08-08):** the MVP provider is the **Google Gemini API** (hosted, not local — [ADR-0016](0016-gemini-mvp-provider.md)). *Self-hosted models* are a **deferred future possibility** the gateway could support one day — explicitly **not** an MVP direction. This ADR's decision (single gateway, provider-agnostic) is unchanged and **not superseded**.

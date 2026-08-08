@@ -28,13 +28,18 @@ flowchart TD
 ```
 
 ## 9.3 LLM routing policy
-| Task | Model class | Why |
-|------|-------------|-----|
-| Extraction / classification / summarization of fetched content | **Cheap/fast model** (or self-hosted, also aids PII — [08](08-safety-and-security.md)) | High volume, low reasoning need |
-| Reasoning + verification, report generation | **Strong model** | Quality where it matters |
-| Retries/fallback | Alternate provider of same class | Resilience without lock-in |
+The MVP provider is the **Google Gemini API** ([ADR-0016](adr/0016-gemini-mvp-provider.md)); routing selects between Gemini models (configurable; confirm exact IDs at M1.2). No self-hosted models.
 
-Routing lives entirely in the gateway, so models are swappable per task via config — and comparable via the eval harness ([07](07-evaluation-and-outcomes.md)).
+| Task | Gemini model (default) | Why |
+|------|------------------------|-----|
+| Extraction / classification / summarization of fetched content | **Gemini Flash** (`gemini-2.5-flash`) — cost-efficient | High volume, low reasoning need |
+| Reasoning + verification, report generation | **Gemini Pro** (`gemini-2.5-pro`) — reasoning-heavy | Quality where it matters |
+| Retries/fallback | Retry / alternate Gemini model | Resilience (single-provider MVP; another provider is a future adapter) |
+
+Routing lives entirely in the gateway, so models are swappable per task via config
+(`DECISIONOS_GEMINI_MODEL`, `DECISIONOS_GEMINI_MODEL_REASONING`) — and comparable via the eval harness ([07](07-evaluation-and-outcomes.md)).
+
+**Token metering:** Gemini is priced per **input and output tokens per model**. The `cost` boundary records input+output tokens per Gemini model per run, estimates spend from a small, updatable per-model pricing table (where pricing is known), and feeds per-run budgets + admission control (§9.1–9.2). This is metering only — **not** a billing system.
 
 ## 9.4 Caching strategy
 | Cache | Key | TTL | Benefit |

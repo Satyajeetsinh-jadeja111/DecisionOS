@@ -84,7 +84,7 @@ Every document follows the same discipline: **Decision → Why → Alternatives 
 | Datastore | **PostgreSQL 16 + JSONB + pgvector** | One engine for relational, documents, and vectors |
 | Cache/Queue | Redis 7 + a simple durable job runner | Queue, cache, rate limits, run state |
 | Object store | S3 (MinIO in dev) | Snapshots, reports |
-| LLM | Model-agnostic **Gateway**; strong model to reason, cheap model to extract | Cost + no lock-in |
+| LLM | **Google Gemini API through the DecisionOS LLM Gateway** (hosted, not local AI; ADR-0016). Gateway stays provider-agnostic; Gemini Pro reasons, Gemini Flash extracts | Provider chosen; boundary keeps it swappable |
 | Runtimes | **`api` + `worker`** only | Modular monolith |
 | Deploy | Docker → one small cloud (managed Postgres/Redis, container host) | Low ops cost |
 
@@ -96,7 +96,7 @@ Every document follows the same discipline: **Decision → Why → Alternatives 
 |-----|----------|---------------------|
 | P0 | Durable job runner choice (Redis+RQ vs Celery vs lightweight custom state-machine) | Start with a **simple DB-backed job + Redis queue** state-machine; revisit Temporal only post-PMF |
 | P0 | Which 5–8 Property data sources (by coverage + license) | Legal/coverage review; see [10-connectors](10-connectors.md) |
-| P0 | LLM provider(s) behind the gateway | One primary reasoning model + one cheap extraction model; gateway keeps it swappable |
+| ~~P0~~ ✅ Resolved | LLM provider behind the gateway | **Google Gemini API** (hosted; not local AI) — see [ADR-0016](adr/0016-gemini-mvp-provider.md). Gateway stays provider-agnostic; adapter built in M1.2 |
 | P1 | Report export format priority (PDF vs shareable web) | Shareable web page first, PDF second |
 | P1 | Human-review trigger policy for MVP | Manual spot-audit in MVP; automated gate at Beta |
 | P2 | Managed cloud vendor | Any single-region managed Postgres+Redis+container host |

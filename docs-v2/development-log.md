@@ -92,3 +92,24 @@
   - No runtime throughput to measure yet (no pipeline).
 - **Verification performed (this environment):** ruff check + ruff format --check, mypy --strict (27 files), import-linter (2 contracts KEPT), pytest (8 passed), eval-gate (exit 0) — all on a Python 3.10 venv (blueprint target is 3.12; run via `PYTHONPATH`). Frontend: `npm ci`, `tsc --noEmit`, `next lint`, `next build` — all pass. YAML/JSON configs validated. **NOT executed locally:** `docker build`, `docker compose up`, and the GitHub Actions pipeline (no Docker daemon/Actions runner used) — authored and statically validated only.
 - **Follow-up work / next milestone:** **M0.2 — Auth & Tenancy** (DB schema + Alembic + models; JWT + rotating refresh + OAuth; minimal RBAC; RLS enforced in api **and** worker with an automated cross-tenant isolation test; enable the `/ready` DB/Redis integration test; add rate-limiting). Also: resolve **OQ-4** to enable the deploy stage; consider making dependency/image scans blocking once baselined.
+
+### Correction — LLM provider resolved to Google Gemini API (docs + config only)
+- **Date:** 2026-08-08
+- **Status:** Architecture decision recorded (not a milestone; no feature implementation)
+- **What was implemented:** A design correction resolving OQ-2. **Google Gemini API** is the MVP LLM provider — a **hosted external API, not local AI** — accessed only through the provider-agnostic `app/llm_gateway`. This change is **documentation + configuration names only**: no Gemini client/adapter, no SDK dependency, and no API calls (all deferred to M1.2).
+  - New [ADR-0016](adr/0016-gemini-mvp-provider.md) (Accepted); ADR index updated. ADR-0009 left intact and **not superseded**.
+  - Removed the "self-hosted/local model" PII mitigation from `08-safety-and-security.md` (§A.2) and the self-hosted routing option from `09-cost-governance.md` (§9.3); PII handling is now **minimize + redact before the Gemini call**, plus provider retention/DPA, API-key protection, and Gemini egress allow-listing.
+  - Named the concrete provider in `00-README.md`, `04-ai-pipeline.md` (principle stays model-agnostic), `blueprint-freeze.md` (OQ-2 resolved, version → v2.1.0), `07-evaluation-and-outcomes.md` (record model id/version + usage metadata; golden set stays provider-independent), `project.md`, and `app/llm_gateway/README.md`.
+  - Added optional settings in `app/core/config.py` and `.env.example`: `DECISIONOS_LLM_PROVIDER=gemini`, `DECISIONOS_GEMINI_API_KEY` (SecretStr, blank), `DECISIONOS_GEMINI_MODEL=gemini-2.5-flash`, `DECISIONOS_GEMINI_MODEL_REASONING=gemini-2.5-pro`. Docker Compose forwards config via `env_file` (comment only; `web` never receives the key).
+- **Related ADRs:** **0016** (new), 0009 (complemented, intact); docs 04/07/08/09/00; blueprint-freeze v2.1.0.
+- **Architectural decisions made during implementation:**
+  - API key modelled as `pydantic.SecretStr` so it is masked in reprs/logs (defensive; the key is unused until M1.2).
+  - Model IDs are **configurable settings**, not hard-coded behavior; recommended defaults (`gemini-2.5-flash` / `gemini-2.5-pro`) are to be confirmed against Google's current Gemini API model list at M1.2 (no web/API calls made now).
+  - An import-linter contract forbidding the Google GenAI SDK outside `app.llm_gateway` will be added in **M1.2** (no such SDK exists yet).
+  - Noted that Google is now both the OAuth provider (M0.2) and the LLM provider (M1.2) — **separate credentials/concerns**, not conflated.
+- **Bugs encountered:** None (documentation/config change).
+- **Lessons learned:** The gateway boundary (ADR-0009/§15.5) made this a naming/config exercise rather than a redesign — the value of choosing the choke point early. The only substantive design shift was re-basing PII protection off a local model onto pre-call redaction.
+- **Technical debt:** Gemini adapter + SDK + import-linter SDK contract + per-model pricing table are M1.2. `DECISIONOS_GEMINI_MODEL*` defaults must be re-verified against the live Gemini API at M1.2.
+- **Performance observations:** n/a (no runtime change).
+- **Verification performed:** ruff, ruff-format, mypy --strict, import-linter, pytest (8), eval-gate — all pass after the config change; settings load with the new fields; no real API key present; no Gemini SDK / local-AI dependency introduced (`pyproject.toml` unchanged).
+- **Follow-up work:** M1.2 — implement the Gemini adapter behind the generic provider interface in `app/llm_gateway`, add the SDK dependency + import-linter contract, wire token/cost metering and eval model-version tagging. **M0.1 unchanged; M0.2 remains the next milestone and is not started.**

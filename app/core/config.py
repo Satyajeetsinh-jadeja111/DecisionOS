@@ -14,6 +14,7 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Literal
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 Environment = Literal["local", "preview", "production"]
@@ -44,6 +45,18 @@ class Settings(BaseSettings):
 
     # --- Health ---
     readiness_timeout_seconds: float = 2.0
+
+    # --- LLM provider (names only; the Gemini adapter is implemented in M1.2 — ADR-0016) ---
+    # The application stays provider-agnostic; Gemini is the concrete MVP provider,
+    # accessed ONLY through app/llm_gateway. These settings are NOT consumed yet.
+    llm_provider: str = "gemini"
+    # Secret: provided by env/secret store; blank by default; never logged (SecretStr
+    # masks it in reprs/logs) and never exposed to apps/web.
+    gemini_api_key: SecretStr | None = None
+    # Model IDs are configurable recommendations, not hard-coded behavior. Confirm
+    # against Google's current Gemini API model list when the adapter is built (M1.2).
+    gemini_model: str = "gemini-2.5-flash"
+    gemini_model_reasoning: str = "gemini-2.5-pro"
 
 
 @lru_cache

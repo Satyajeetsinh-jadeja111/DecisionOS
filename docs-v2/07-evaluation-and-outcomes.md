@@ -47,7 +47,17 @@ flowchart LR
 | **Insufficient-precision** | % of "Insufficient" verdicts that were correct to withhold | ↑ |
 | **Cost/latency per run** | From the gateway | within target |
 
-### A.5 Human review workflow
+### A.5 Run metadata (provider-aware)
+Every eval run **records**, so provider/model-version regressions are identifiable ([ADR-0016](adr/0016-gemini-mvp-provider.md)):
+- **Model identifier + version** — the Gemini model used (e.g. `gemini-2.5-flash` / `gemini-2.5-pro`) and any API/model version string available.
+- **Prompt / config version** — the versioned prompt + routing config used.
+- **Run identifier** — the `run_id`.
+- **Evaluation result** — metric outcomes for the run.
+- **Token / usage metadata** — input+output tokens and estimated cost when available (from the gateway/cost boundary).
+
+The **golden set stays provider-independent** (domain inputs + expected outputs). Because runs are tagged with the model id/version, a quality change after Google updates a Gemini model is attributable, and the golden set is re-run on any model/prompt change (a model-comparison run). This keeps "did the model regress?" separable from "did our logic regress?"
+
+### A.6 Human review workflow
 - A reviewer console lists sampled runs with the report, evidence, and trust panel.
 - Reviewer grades: verdict correctness, groundedness, missed evidence, hidden conflicts, safety issues.
 - Grades feed metrics; **hard/failed cases are promoted into the golden set** (the set compounds over time).

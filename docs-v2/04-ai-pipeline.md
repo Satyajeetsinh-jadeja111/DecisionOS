@@ -58,6 +58,8 @@ Each role receives only what it needs: Planner gets inputs+checklist; Research g
 ## 4.5 The LLM/Tool Gateway (single choke point)
 Every model and tool call goes through `llm_gateway`, which provides: provider routing (strong vs cheap model), retries + fallback, prompt/response **caching**, **budget enforcement** (stop before overspend), **prompt-injection sanitization** of tool inputs/outputs, **output schema validation**, tool-permission boundaries, and cost/token logging. This is what makes the pipeline model-agnostic, safe, and affordable at once.
 
+> **MVP provider:** the concrete provider behind the gateway is the **Google Gemini API** — a hosted external service, not local AI ([ADR-0016](adr/0016-gemini-mvp-provider.md)): Gemini Pro for reasoning/report, Gemini Flash for extraction. The *principle* stays provider-agnostic — only `llm_gateway` may import the Gemini SDK, and another provider can be added later as an additional adapter without pipeline changes. The Gemini adapter is implemented in M1.2.
+
 ## 4.6 Failure recovery summary
 | Failure | Handling |
 |---------|----------|

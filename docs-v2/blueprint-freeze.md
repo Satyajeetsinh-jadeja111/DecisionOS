@@ -48,7 +48,7 @@ Two invariants make every deferred capability **additive, not a rewrite**: the *
 | # | Question | Owner | Needed by |
 |---|----------|-------|-----------|
 | OQ-1 | The specific 5–8 Property data sources (coverage + license) | Founder + Legal | Sprint 1 (M1.2) |
-| OQ-2 | LLM provider(s) behind the gateway (reasoning + extraction) | Principal Eng | Sprint 1 |
+| ~~OQ-2~~ ✅ **Resolved (2026-08-08)** | LLM provider behind the gateway | **Google Gemini API** (hosted, not local AI) — [ADR-0016](adr/0016-gemini-mvp-provider.md). Adapter built in M1.2. |
 | OQ-3 | Embedding model + dimensions for pgvector | Principal Eng | Sprint 1 |
 | OQ-4 | Managed cloud vendor (Postgres/Redis/container host) | CTO | Before first prod deploy (M0) |
 | OQ-5 | Report export priority (shareable web vs PDF first) | Product | M4 |
@@ -83,6 +83,7 @@ An **architectural change** = anything that alters a locked decision (§2), the 
 | Version | Date | Change |
 |---------|------|--------|
 | v2.0.0 | 2026-08-07 | Initial V2 Lean freeze for MVP implementation |
+| v2.1.0 | 2026-08-08 | Resolved OQ-2: **Google Gemini API** is the MVP LLM provider (hosted, not local AI), behind the provider-agnostic `app/llm_gateway/`. Additive — no locked decision reversed; ADR-0009 stands. See [ADR-0016](adr/0016-gemini-mvp-provider.md). |
 
 ---
 ### Why / Alternatives / Trade-offs / Migration

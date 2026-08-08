@@ -26,8 +26,16 @@ The long-term vision is a multi-domain platform, but **V1 focuses on validating 
 
 ## Project status
 
-> ⚠️ **Design / pre-implementation phase — no application code yet.**
-> The architecture is **frozen** at **V2 Lean v2.0.0** ([blueprint-freeze.md](docs-v2/blueprint-freeze.md)) and the project is ready to begin **Sprint 0** ([sprint-0.md](docs-v2/sprint-0.md)).
+> **Implementation started — Milestone M0.1 (Repository Foundation) complete.**
+> The architecture is **frozen** at **V2 Lean v2.0.0** ([blueprint-freeze.md](docs-v2/blueprint-freeze.md)). Work proceeds milestone by milestone ([sprint-0.md](docs-v2/sprint-0.md)); see the [development log](docs-v2/development-log.md).
+
+| Milestone | Scope | Status |
+|-----------|-------|--------|
+| **M0.1** | Repo, `api`+`worker` skeleton, health, logging, Docker, CI | ✅ Done |
+| M0.2 | Auth, org/membership, RBAC, RLS, DB schema | ⬜ Next (awaiting approval) |
+| M1 | Property domain + 4-role pipeline | ⬜ Planned |
+
+M0.1 delivers a runnable, verified foundation — **not** product features yet (no auth, no pipeline, no DB schema).
 
 ## Core principles
 
@@ -54,20 +62,21 @@ The long-term vision is a multi-domain platform, but **V1 focuses on validating 
 ## Repository layout
 
 ```
-docs-v2/            ✅ Authoritative V2 Lean blueprint (18 docs) + governance
-  ├── adr/            Architecture Decision Records (15)
-  ├── founder-decision-pack.md
-  ├── decision-quality-specification.md
-  ├── blueprint-freeze.md
-  ├── sprint-0.md
-  └── engineering-readiness-review.md
-docs/               📚 Original V1 blueprint (reference / migration only)
+app/                Python monolith — api (app.main:app) + worker (app.worker)
+apps/web/           Next.js frontend (blank shell in M0.1)
+tests/              Backend test suite
+eval_data/          Golden datasets (empty until M2)
+infra/              IaC (empty until a cloud vendor is chosen — OQ-4)
+docker-compose.yml  Local stack: api, worker, web, db (pgvector), redis, minio
+Dockerfile          One image, two entrypoints
+docs-v2/            ✅ Authoritative V2 Lean blueprint + governance + development-log.md
+  └── adr/            Architecture Decision Records (15)
+docs/               📚 Original V1 blueprint (superseded archive)
 project.md          🧭 Living project handoff & change log
 ```
 
-> The application source tree (`app/`, `apps/web/`, `infra/`) is defined in
-> [docs-v2/15-folder-structure.md](docs-v2/15-folder-structure.md) and will be
-> created in Sprint 0.
+The full target structure and package boundaries are defined in
+[docs-v2/15-folder-structure.md](docs-v2/15-folder-structure.md).
 
 ## Documentation
 
@@ -84,17 +93,27 @@ project.md          🧭 Living project handoff & change log
 | Whether we’re ready to build | [Engineering Readiness Review](docs-v2/engineering-readiness-review.md) |
 | How lean grows into a platform | [Migration Path](docs-v2/17-migration-path.md) |
 
-## Getting started (once implementation begins)
+## Getting started
 
-Local development will use Docker Compose ([ADR-0012](docs-v2/adr/0012-docker-compose.md)):
+Local development uses Docker Compose ([ADR-0012](docs-v2/adr/0012-docker-compose.md)):
 
 ```bash
 cp .env.example .env
 docker compose up --build
 ```
 
-> These commands are documented for the upcoming Sprint 0 setup; the compose
-> file and services do not exist yet (design phase).
+- API: http://localhost:8000/v1/health/live · OpenAPI UI: http://localhost:8000/docs
+- Web: http://localhost:3000
+
+### Backend without Docker
+
+```bash
+python -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"      # requires Python 3.12+
+make test lint typecheck
+```
+
+Common tasks are wrapped in the [`Makefile`](Makefile) (`make up`, `make test`, `make lint`, `make fmt`, `make typecheck`).
 
 ## Contributing
 

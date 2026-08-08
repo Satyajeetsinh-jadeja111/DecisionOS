@@ -7,7 +7,7 @@
 - **Project:** DecisionOS
 - **Tagline:** "The AI Operating System for Every Important Decision."
 - **Location:** `/home/test/DecisionOS/`
-- **Current phase:** Design frozen (**V2 Lean v2.0.0**) — repository initialized, **ready for Sprint 0**. ⚠️ *No application code yet.*
+- **Current phase:** Implementation started — **Milestone M0.1 (Repository Foundation) complete** and verified. Next: M0.2 (awaiting approval). Architecture frozen at **V2 Lean v2.0.0**.
 - **Authoritative design:** **V2 Lean Blueprint** in [`docs-v2/`](docs-v2/). The earlier V1 blueprint was **superseded** (see Change Log); it must **not** be used as a build target.
 - **Last updated:** 2026-08-07
 
@@ -29,8 +29,9 @@ DecisionOS is an AI decision-intelligence product that answers one high-stakes q
 | Decision Quality Specification | ✅ Complete |
 | Sprint 0 plan + Engineering Readiness Review | ✅ Complete (**GO** for Sprint 0) |
 | Git repository + governance files | ✅ Initialized |
-| Application code / scaffolding | ❌ Not started (design phase) |
-| Infrastructure provisioned | ❌ Not started |
+| **M0.1 Repository Foundation** | ✅ **Complete** (api+worker skeleton, health, logging, Docker, CI; verified) |
+| Application features (auth, pipeline, …) | ⬜ From M0.2 onward |
+| Infrastructure provisioned | ❌ Not started (OQ-4 vendor undecided) |
 
 **Next logical step:** resolve open questions OQ-1/2/3/7 (see §6), then execute **Sprint 0** ([docs-v2/sprint-0.md](docs-v2/sprint-0.md)) — scaffold the monorepo per [docs-v2/15-folder-structure.md](docs-v2/15-folder-structure.md).
 
@@ -141,5 +142,7 @@ Any change to a frozen decision requires a new ADR via the [change-management pr
 | 2026-08-07 | Performed two architecture reviews (contradiction audit + strategic simplification review). |
 | 2026-08-07 | Produced the **V2 Lean Blueprint** (18 docs in `docs-v2/`) — now authoritative: 4-role pipeline, modular monolith (`api`+`worker`), Postgres+JSONB+pgvector (no graph), confidence bands, first-class Trust/Explainability/Evaluation/Outcome/Safety/Cost subsystems, migration path preserved. Property-only. **Superseded V1.** |
 | 2026-08-07 | Produced the pre-implementation package in `docs-v2/`: Founder Decision Pack, 15 ADRs, Decision Quality Spec, Blueprint Freeze (frozen **v2.0.0** + change process), Sprint 0 plan, Engineering Readiness Review (**GO**, 4.0/5). |
+| 2026-08-08 | Established the append-only engineering journal `docs-v2/development-log.md`. |
+| 2026-08-08 | **Implemented M0.1 (Repository Foundation).** `app/` monolith (api+worker), health endpoints, structured JSON logging, error handling, Docker + Compose, CI (lint/type/test/eval-gate/scan/build; deploy disabled per OQ-4), pre-commit, import-linter boundaries, Next.js shell. Verified locally: ruff/mypy-strict/import-linter/pytest(8)/eval-gate + frontend npm ci/typecheck/lint/build. First milestone entry recorded in the development log. **Stopped for approval before M0.2.** |
 | 2026-08-07 | Initialized the professional Git repository (LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, CHANGELOG, .editorconfig, .gitattributes, comprehensive .gitignore); branch `main`. |
 | 2026-08-07 | **Aligned repository to V2:** rewrote this handoff to be V2-authoritative; fixed `Makefile` and `.env.example` to the V2 layout (removed `services/api` paths); removed empty V1 scaffold directories (`services/`, `packages/`, `modules/`, `infra/k8s`, `infra/docker`). No V1-layout references remain in active files. |

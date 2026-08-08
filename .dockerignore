@@ -1,0 +1,29 @@
+# Keep the backend build context small and secret-free.
+.git
+.github
+.venv
+venv
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+
+# Frontend (built by its own image)
+apps/web
+node_modules
+
+# Docs, tests, and local data are not needed in the runtime image
+docs
+docs-v2
+tests
+eval_data
+infra
+
+# Never ship env files
+.env
+.env.*
+!.env.example

@@ -34,10 +34,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `infra/docker/`, `infra/k8s/`, `apps/web/app/`, `docs/adr/` (untracked; cleaned
   from the working tree). `infra/k8s` also contradicted V2 (no Kubernetes for MVP).
 
+### Added — M0.1 Repository Foundation
+- `app/` Python monolith with two runtimes (`api` = `app.main:app`, `worker` =
+  `app.worker`); typed settings, structured JSON logging (`request_id`/`run_id`),
+  RFC-9457 error handling, request-id middleware.
+- Honest connectivity-only health endpoints: `/v1/health/live`, `/v1/health/ready`
+  (Postgres `SELECT 1` + Redis `PING`).
+- `Dockerfile` (one image, two entrypoints), `docker-compose.yml` (api/worker/web/
+  db-pgvector/redis/minio), `.dockerignore`.
+- CI (GitHub Actions): lint → mypy → tests → eval-gate → security scan → build;
+  deploy job disabled pending OQ-4. Pre-commit hooks + import-linter boundaries.
+- Next.js + TypeScript + Tailwind frontend shell (`apps/web`), with committed
+  `package-lock.json`; backend test suite; eval-gate placeholder.
+- Development log entry appended for M0.1 (docs-v2/development-log.md).
+
 ### Planned (next)
-- Sprint 0 foundations per [docs-v2/sprint-0.md](docs-v2/sprint-0.md):
-  repository scaffolding (`app/`, `apps/web/`), Docker, auth + tenancy (RLS),
-  worker plumbing, testing, and CI/CD.
+- M0.2 (Auth & Tenancy): DB schema + Alembic, JWT/refresh/OAuth, RBAC, RLS in
+  api + worker with an automated cross-tenant isolation test.
 
 ---
 

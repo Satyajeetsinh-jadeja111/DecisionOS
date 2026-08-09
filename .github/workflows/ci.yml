@@ -10,8 +10,33 @@ permissions:
 
 jobs:
   backend:
-    name: Backend (lint, types, tests, eval-gate)
+    name: Backend (lint, types, migration, tests, eval-gate)
     runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: decisionos
+          POSTGRES_PASSWORD: decisionos
+          POSTGRES_DB: decisionos
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U decisionos" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s
+          --health-timeout 3s --health-retries 10
+    env:
+      # Runtime app role (non-privileged) vs owner/migration role — see ADR-0015/0017.
+      DECISIONOS_DATABASE_MIGRATION_URL: postgresql+asyncpg://decisionos:decisionos@localhost:5432/decisionos
+      DECISIONOS_DATABASE_URL: postgresql+asyncpg://decisionos_app:decisionos_app@localhost:5432/decisionos
+      DECISIONOS_REDIS_URL: redis://localhost:6379/0
+      DECISIONOS_DB_POOL_NULLPOOL: "true"
+      DECISIONOS_RATE_LIMIT_ENABLED: "false"
+      DECISIONOS_COOKIE_SECURE: "false"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,7 +54,12 @@ jobs:
         run: mypy app
       - name: Import boundaries (import-linter)
         run: lint-imports
-      - name: Tests
+      - name: Alembic migration (upgrade + downgrade smoke, forward-only in prod)
+        run: |
+          alembic upgrade head
+          alembic downgrade base
+          alembic upgrade head
+      - name: Tests (unit + integration against PostgreSQL + Redis)
         run: pytest
       - name: Eval gate (empty placeholder; blocks from M2)
         run: python -m app.eval.harness

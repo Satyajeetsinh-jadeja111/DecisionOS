@@ -15,7 +15,7 @@
 ## 11.2 Resource map (V2)
 | Group | Endpoints |
 |-------|-----------|
-| Auth | `POST /auth/signup` · `/auth/login` · `/auth/refresh` · `/auth/logout` · `GET /auth/oauth/{provider}` |
+| Auth | `POST /auth/signup` · `/auth/login` · `/auth/refresh` · `/auth/logout` · `GET /auth/oauth/{provider}` · `GET /auth/oauth/{provider}/callback` (added M0.2, ADR-0017) |
 | Me/Org | `GET/PATCH /me` · `GET/PATCH /org` · `GET /org/members` · `POST /org/invites` · `POST /invites/{token}/accept` |
 | Decisions | `GET/POST /decisions` · `GET/PATCH/DELETE /decisions/{id}` |
 | Runs | `POST /decisions/{id}/runs` · `GET /runs/{id}` · `GET /runs/{id}/events` (SSE) · `POST /runs/{id}/cancel` |

@@ -11,6 +11,7 @@ from functools import lru_cache
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
+from sqlalchemy.pool import NullPool
 
 from app.core.config import get_settings
 
@@ -19,6 +20,9 @@ from app.core.config import get_settings
 def get_engine() -> AsyncEngine:
     """Return the cached async engine (connections are opened lazily on first use)."""
     settings = get_settings()
+    if settings.db_pool_nullpool:
+        # Used by the test harness so connections are never reused across event loops.
+        return create_async_engine(settings.database_url, poolclass=NullPool)
     return create_async_engine(settings.database_url, pool_pre_ping=True)
 
 

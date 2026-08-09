@@ -27,6 +27,7 @@ class AppError(Exception):
     def __init__(self, detail: str | None = None) -> None:
         super().__init__(detail or self.title)
         self.detail = detail or self.title
+        self.headers: dict[str, str] | None = None
 
 
 class ServiceUnavailableError(AppError):
@@ -34,6 +35,36 @@ class ServiceUnavailableError(AppError):
 
     status_code = 503
     title = "Service Unavailable"
+
+
+class UnauthorizedError(AppError):
+    status_code = 401
+    title = "Unauthorized"
+
+
+class ForbiddenError(AppError):
+    status_code = 403
+    title = "Forbidden"
+
+
+class NotFoundError(AppError):
+    status_code = 404
+    title = "Not Found"
+
+
+class ConflictError(AppError):
+    status_code = 409
+    title = "Conflict"
+
+
+class RateLimitedError(AppError):
+    status_code = 429
+    title = "Too Many Requests"
+
+    def __init__(self, detail: str | None = None, *, retry_after: int | None = None) -> None:
+        super().__init__(detail)
+        if retry_after is not None:
+            self.headers = {"Retry-After": str(retry_after)}
 
 
 def _problem(
@@ -54,7 +85,10 @@ def register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(AppError)
     async def _handle_app_error(_: Request, exc: AppError) -> JSONResponse:
-        return _problem(exc.status_code, exc.title, exc.detail, exc.type_)
+        response = _problem(exc.status_code, exc.title, exc.detail, exc.type_)
+        for key, value in (exc.headers or {}).items():
+            response.headers[key] = value
+        return response
 
     @app.exception_handler(RequestValidationError)
     async def _handle_validation(_: Request, exc: RequestValidationError) -> JSONResponse:

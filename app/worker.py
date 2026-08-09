@@ -14,13 +14,41 @@ from __future__ import annotations
 import asyncio
 import logging
 import signal
+import uuid
+from collections.abc import Awaitable, Callable
+from typing import TypeVar
+
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
-from app.core.logging import configure_logging
+from app.core.logging import configure_logging, run_id_var
 from app.store.engine import check_database, get_engine
 from app.store.redis import check_redis, get_redis
+from app.store.session import tenant_session
 
 logger = logging.getLogger("app.worker")
+
+T = TypeVar("T")
+
+
+async def run_in_tenant(
+    org_id: uuid.UUID,
+    work: Callable[[AsyncSession], Awaitable[T]],
+    *,
+    run_id: str | None = None,
+) -> T:
+    """Execute a unit of work under the tenant context from **trusted job data**.
+
+    The org id comes from the job payload (not a client). This is the exact
+    mechanism a pipeline task will use in M1 — RLS applies identically to the
+    worker and the API (ADR-0014, ADR-0015).
+    """
+    token = run_id_var.set(run_id)
+    try:
+        async with tenant_session(org_id=org_id) as session:
+            return await work(session)
+    finally:
+        run_id_var.reset(token)
 
 
 async def _run() -> None:

@@ -39,8 +39,11 @@ fmt: ## Format backend
 typecheck: ## Type-check backend
 	mypy app
 
-migrate: ## Apply database migrations
+migrate: ## Apply database migrations (creates schema, RLS, and the app role)
 	alembic upgrade head
+
+migrate-down: ## Roll back the last migration
+	alembic downgrade -1
 
 web-dev: ## Run the web app in dev mode
 	cd apps/web && npm run dev

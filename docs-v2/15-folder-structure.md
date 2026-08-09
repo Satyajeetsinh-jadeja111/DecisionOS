@@ -12,6 +12,7 @@ decisionos/
 │   ├── main.py                  # FastAPI app factory  (api runtime entry)
 │   ├── worker.py                # Queue consumer       (worker runtime entry)
 │   ├── api/                     # HTTP routers (auth, decisions, runs, report, billing, admin)
+│   ├── services/                # service layer: router -> service -> store (added M0.2, ADR-0017)
 │   ├── core/                    # config, security, RLS context, errors, logging
 │   ├── domain/                  # PROPERTY domain config: intake, checklist, template, verdict space
 │   ├── pipeline/                # the 4 roles: planner, research, reason_verify, report

@@ -61,9 +61,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `DECISIONOS_GEMINI_MODEL`, `DECISIONOS_GEMINI_MODEL_REASONING` — in
   `app/core/config.py` and `.env.example`. Gemini adapter deferred to M1.2.
 
+### Added — M0.2 Auth & Tenancy
+- PostgreSQL schema (8 tables) via Alembic with UUIDv7, timestamptz, RLS, and a
+  non-privileged runtime DB role; `citext` + pgvector extensions.
+- Argon2id passwords; JWT access + rotating refresh with reuse detection (family
+  revocation); signup/login/logout; HttpOnly refresh cookie + CSRF.
+- Google OAuth/OIDC behind a provider-agnostic boundary (Authlib) + callback.
+- Organizations/memberships; Owner/Member/Viewer RBAC (server-side); invite/accept.
+- Tenant context + PostgreSQL RLS enforced in **api and worker**; negative
+  cross-tenant isolation test (API + store + worker).
+- Redis rate limiting (429 + Retry-After); audit logging; security headers + CORS;
+  readiness integration test (real PostgreSQL + Redis).
+- ADR-0017 (auth & tenancy decisions); CI runs Alembic + integration tests on
+  Postgres/Redis service containers. No AI/Gemini code (M1.2).
+
 ### Planned (next)
-- M0.2 (Auth & Tenancy): DB schema + Alembic, JWT/refresh/OAuth, RBAC, RLS in
-  api + worker with an automated cross-tenant isolation test.
+- M1.1 (Property domain config + data model).
 
 ---
 

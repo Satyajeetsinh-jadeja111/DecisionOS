@@ -7,7 +7,7 @@
 - **Project:** DecisionOS
 - **Tagline:** "The AI Operating System for Every Important Decision."
 - **Location:** `/home/test/DecisionOS/`
-- **Current phase:** Implementation started — **Milestone M0.1 (Repository Foundation) complete** and verified. Next: M0.2 (awaiting approval). Architecture frozen at **V2 Lean v2.0.0**.
+- **Current phase:** Implementation — **M0.1 + M0.2 complete and verified**. M0.2 delivered auth + multi-tenancy (JWT/refresh/OAuth, RBAC, PostgreSQL RLS in api+worker, rate limiting). Next: **M1.1 (awaiting approval)**. Architecture frozen at **V2 Lean v2.0.0** (+ ADR-0017).
 - **Authoritative design:** **V2 Lean Blueprint** in [`docs-v2/`](docs-v2/). The earlier V1 blueprint was **superseded** (see Change Log); it must **not** be used as a build target.
 - **Last updated:** 2026-08-07
 
@@ -30,7 +30,8 @@ DecisionOS is an AI decision-intelligence product that answers one high-stakes q
 | Sprint 0 plan + Engineering Readiness Review | ✅ Complete (**GO** for Sprint 0) |
 | Git repository + governance files | ✅ Initialized |
 | **M0.1 Repository Foundation** | ✅ **Complete** (api+worker skeleton, health, logging, Docker, CI; verified) |
-| Application features (auth, pipeline, …) | ⬜ From M0.2 onward |
+| **M0.2 Auth & Tenancy** | ✅ **Complete** (Argon2id, JWT+rotating refresh+reuse detection, Google OIDC, RBAC, PostgreSQL RLS in api+worker, rate limiting; 24 tests vs real PG+Redis) |
+| M1 (Property domain, pipeline, …) | ⬜ From M1.1 onward |
 | Infrastructure provisioned | ❌ Not started (OQ-4 vendor undecided) |
 
 **Next logical step:** resolve open questions OQ-1/2/3/7 (see §6), then execute **Sprint 0** ([docs-v2/sprint-0.md](docs-v2/sprint-0.md)) — scaffold the monorepo per [docs-v2/15-folder-structure.md](docs-v2/15-folder-structure.md).
@@ -144,6 +145,7 @@ Any change to a frozen decision requires a new ADR via the [change-management pr
 | 2026-08-07 | Produced the pre-implementation package in `docs-v2/`: Founder Decision Pack, 15 ADRs, Decision Quality Spec, Blueprint Freeze (frozen **v2.0.0** + change process), Sprint 0 plan, Engineering Readiness Review (**GO**, 4.0/5). |
 | 2026-08-08 | Established the append-only engineering journal `docs-v2/development-log.md`. |
 | 2026-08-08 | **Implemented M0.1 (Repository Foundation).** `app/` monolith (api+worker), health endpoints, structured JSON logging, error handling, Docker + Compose, CI (lint/type/test/eval-gate/scan/build; deploy disabled per OQ-4), pre-commit, import-linter boundaries, Next.js shell. Verified locally: ruff/mypy-strict/import-linter/pytest(8)/eval-gate + frontend npm ci/typecheck/lint/build. First milestone entry recorded in the development log. **Stopped for approval before M0.2.** |
+| 2026-08-09 | **Implemented M0.2 (Auth & Tenancy).** 8-table schema + Alembic + RLS + non-privileged app role; Argon2id, JWT + rotating refresh + reuse detection (family revocation), signup/login/logout, Google OIDC (Authlib, provider-agnostic) + callback, Owner/Member/Viewer RBAC, invite/accept, tenant context + **PostgreSQL RLS enforced in api and worker** (negative cross-tenant isolation proven), Redis rate limiting, audit logging, readiness integration. New **ADR-0017**. Verified: ruff/mypy-strict(57)/import-linter(4)/**24 pytest vs real PG+Redis**/alembic up+down+up/eval-gate. No AI/Gemini; `app/llm_gateway/` untouched. **Stopped before M1.** |
 | 2026-08-08 | **Gemini provider correction (docs + config only; no client code).** Resolved OQ-2: **Google Gemini API** is the MVP LLM provider (hosted, not local AI) behind the provider-agnostic `app/llm_gateway`. Added [ADR-0016](docs-v2/adr/0016-gemini-mvp-provider.md); removed "self-hosted model" PII language (now redaction-before-Gemini); named `DECISIONOS_LLM_PROVIDER`/`GEMINI_API_KEY`/`GEMINI_MODEL`/`GEMINI_MODEL_REASONING` in settings + `.env.example` (no key, no SDK, no calls). Gemini adapter deferred to M1.2. M0.1 commit untouched; M0.2 not started. |
 | 2026-08-07 | Initialized the professional Git repository (LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, CHANGELOG, .editorconfig, .gitattributes, comprehensive .gitignore); branch `main`. |
 | 2026-08-07 | **Aligned repository to V2:** rewrote this handoff to be V2-authoritative; fixed `Makefile` and `.env.example` to the V2 layout (removed `services/api` paths); removed empty V1 scaffold directories (`services/`, `packages/`, `modules/`, `infra/k8s`, `infra/docker`). No V1-layout references remain in active files. |

@@ -7,7 +7,7 @@
 - **Project:** DecisionOS
 - **Tagline:** "The AI Operating System for Every Important Decision."
 - **Location:** `/home/test/DecisionOS/`
-- **Current phase:** Implementation — **M0.1 + M0.2 complete and verified**. M0.2 delivered auth + multi-tenancy (JWT/refresh/OAuth, RBAC, PostgreSQL RLS in api+worker, rate limiting). Next: **M1.1 (awaiting approval)**. Architecture frozen at **V2 Lean v2.0.0** (+ ADR-0017).
+- **Current phase:** Implementation — **M0.1 + M0.2 + M1.1 complete and verified**. M1.1 delivered the Property domain config + the full decision-side data model (migration 0002) + decision CRUD under RBAC/RLS. Next: **M1.2 (awaiting approval)**. Architecture frozen at **V2 Lean v2.0.0** (+ ADR-0017, ADR-0018).
 - **Authoritative design:** **V2 Lean Blueprint** in [`docs-v2/`](docs-v2/). The earlier V1 blueprint was **superseded** (see Change Log); it must **not** be used as a build target.
 - **Last updated:** 2026-08-07
 
@@ -31,7 +31,8 @@ DecisionOS is an AI decision-intelligence product that answers one high-stakes q
 | Git repository + governance files | ✅ Initialized |
 | **M0.1 Repository Foundation** | ✅ **Complete** (api+worker skeleton, health, logging, Docker, CI; verified) |
 | **M0.2 Auth & Tenancy** | ✅ **Complete** (Argon2id, JWT+rotating refresh+reuse detection, Google OIDC, RBAC, PostgreSQL RLS in api+worker, rate limiting; 24 tests vs real PG+Redis) |
-| M1 (Property domain, pipeline, …) | ⬜ From M1.1 onward |
+| **M1.1 Domain config + data model** | ✅ **Complete** (Property `DomainConfig`; full decision-side schema in migration 0002 + RLS; decision CRUD; 37 tests vs real PG+Redis) |
+| M1.2 (pipeline + Gemini adapter + connectors) | ⬜ Next |
 | Infrastructure provisioned | ❌ Not started (OQ-4 vendor undecided) |
 
 **Next logical step:** resolve open questions OQ-1/2/3/7 (see §6), then execute **Sprint 0** ([docs-v2/sprint-0.md](docs-v2/sprint-0.md)) — scaffold the monorepo per [docs-v2/15-folder-structure.md](docs-v2/15-folder-structure.md).
@@ -145,6 +146,7 @@ Any change to a frozen decision requires a new ADR via the [change-management pr
 | 2026-08-07 | Produced the pre-implementation package in `docs-v2/`: Founder Decision Pack, 15 ADRs, Decision Quality Spec, Blueprint Freeze (frozen **v2.0.0** + change process), Sprint 0 plan, Engineering Readiness Review (**GO**, 4.0/5). |
 | 2026-08-08 | Established the append-only engineering journal `docs-v2/development-log.md`. |
 | 2026-08-08 | **Implemented M0.1 (Repository Foundation).** `app/` monolith (api+worker), health endpoints, structured JSON logging, error handling, Docker + Compose, CI (lint/type/test/eval-gate/scan/build; deploy disabled per OQ-4), pre-commit, import-linter boundaries, Next.js shell. Verified locally: ruff/mypy-strict/import-linter/pytest(8)/eval-gate + frontend npm ci/typecheck/lint/build. First milestone entry recorded in the development log. **Stopped for approval before M0.2.** |
+| 2026-08-09 | **Implemented M1.1 (Property domain config + decision data model).** `app/domain` Property `DomainConfig` (intake/checklist/verdicts/report sections); migration 0002 creates the full remaining decision-side schema (decision, report_run, source, evidence, claim, claim_evidence, report, report_share, run_event, outcome) with RLS + grants + CHECK constraints + the deferred `idempotency_key.run_id` FK; decision CRUD (validated create→`ready`, invalid→422, soft-delete) under RBAC/RLS + audit. New **ADR-0018** (D-1…D-5; org_id added to claim_evidence/run_event; embedding deferred to M2). Verified: ruff/mypy-strict(75)/import-linter(4)/**37 pytest vs real PG+Redis**/alembic up+down+up/eval-gate. No AI/Gemini; `app/llm_gateway/` untouched. **Stopped before M1.2.** |
 | 2026-08-09 | **Implemented M0.2 (Auth & Tenancy).** 8-table schema + Alembic + RLS + non-privileged app role; Argon2id, JWT + rotating refresh + reuse detection (family revocation), signup/login/logout, Google OIDC (Authlib, provider-agnostic) + callback, Owner/Member/Viewer RBAC, invite/accept, tenant context + **PostgreSQL RLS enforced in api and worker** (negative cross-tenant isolation proven), Redis rate limiting, audit logging, readiness integration. New **ADR-0017**. Verified: ruff/mypy-strict(57)/import-linter(4)/**24 pytest vs real PG+Redis**/alembic up+down+up/eval-gate. No AI/Gemini; `app/llm_gateway/` untouched. **Stopped before M1.** |
 | 2026-08-08 | **Gemini provider correction (docs + config only; no client code).** Resolved OQ-2: **Google Gemini API** is the MVP LLM provider (hosted, not local AI) behind the provider-agnostic `app/llm_gateway`. Added [ADR-0016](docs-v2/adr/0016-gemini-mvp-provider.md); removed "self-hosted model" PII language (now redaction-before-Gemini); named `DECISIONOS_LLM_PROVIDER`/`GEMINI_API_KEY`/`GEMINI_MODEL`/`GEMINI_MODEL_REASONING` in settings + `.env.example` (no key, no SDK, no calls). Gemini adapter deferred to M1.2. M0.1 commit untouched; M0.2 not started. |
 | 2026-08-07 | Initialized the professional Git repository (LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, CHANGELOG, .editorconfig, .gitattributes, comprehensive .gitignore); branch `main`. |

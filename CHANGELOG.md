@@ -75,8 +75,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ADR-0017 (auth & tenancy decisions); CI runs Alembic + integration tests on
   Postgres/Redis service containers. No AI/Gemini code (M1.2).
 
+### Added — M1.1 Property Domain Config & Decision Data Model
+- `app/domain` Property `DomainConfig` (intake validation, research checklist,
+  verdict space, report sections) + `get_domain` registry.
+- Migration 0002: full decision-side schema (decision, report_run, source,
+  evidence, claim, claim_evidence, report, report_share, run_event, outcome) with
+  UUIDv7, timestamptz, JSONB, indexes, CHECK constraints, org-RLS on all
+  tenant-owned tables, append-only evidence/run_event, and the deferred
+  `idempotency_key.run_id → report_run.id` FK.
+- Decision CRUD (create validated→`ready`, invalid→422 not persisted; read/list;
+  update; soft-delete) under RBAC + RLS with audit logging.
+- ADR-0018 (D-1…D-5): no `property` table (JSONB subject); `org_id` added to
+  `claim_evidence`/`run_event` for RLS; `evidence.embedding`/HNSW deferred to M2.
+- No AI/Gemini code; `app/llm_gateway/` unchanged.
+
 ### Planned (next)
-- M1.1 (Property domain config + data model).
+- M1.2 (4-role pipeline + Gemini adapter + connectors + run execution).
 
 ---
 

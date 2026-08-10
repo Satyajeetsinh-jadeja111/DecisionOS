@@ -7,11 +7,13 @@ Internal details are never leaked to clients.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from pydantic import ValidationError as PydanticValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 PROBLEM_CONTENT_TYPE = "application/problem+json"
@@ -52,6 +54,11 @@ class NotFoundError(AppError):
     title = "Not Found"
 
 
+class UnprocessableError(AppError):
+    status_code = 422
+    title = "Unprocessable Entity"
+
+
 class ConflictError(AppError):
     status_code = 409
     title = "Conflict"
@@ -90,13 +97,29 @@ def register_exception_handlers(app: FastAPI) -> None:
             response.headers[key] = value
         return response
 
+    def _sanitize_errors(errors: Sequence[Any]) -> list[dict[str, Any]]:
+        return [
+            {"loc": list(e.get("loc", ())), "msg": e.get("msg", ""), "type": e.get("type", "")}
+            for e in errors
+        ]
+
     @app.exception_handler(RequestValidationError)
     async def _handle_validation(_: Request, exc: RequestValidationError) -> JSONResponse:
         return _problem(
             422,
             "Unprocessable Entity",
             "Request validation failed.",
-            extra={"errors": exc.errors()},
+            extra={"errors": _sanitize_errors(exc.errors())},
+        )
+
+    @app.exception_handler(PydanticValidationError)
+    async def _handle_pydantic(_: Request, exc: PydanticValidationError) -> JSONResponse:
+        # Raised by domain intake validation (e.g. invalid property inputs).
+        return _problem(
+            422,
+            "Unprocessable Entity",
+            "Input validation failed.",
+            extra={"errors": _sanitize_errors(exc.errors())},
         )
 
     @app.exception_handler(StarletteHTTPException)

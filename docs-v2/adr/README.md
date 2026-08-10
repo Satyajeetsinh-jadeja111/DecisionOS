@@ -24,5 +24,6 @@ These records capture the **significant, hard-to-reverse decisions** behind the 
 | [0015](0015-row-level-security.md) | Row-Level Security for tenant isolation | Accepted |
 | [0016](0016-gemini-mvp-provider.md) | Google Gemini API as the MVP LLM provider (behind the gateway) | Accepted |
 | [0017](0017-auth-tenancy.md) | Authentication & tenancy implementation decisions (M0.2) | Accepted |
+| [0018](0018-decision-data-model.md) | Decision data model & Property domain config (M1.1) | Accepted |
 
 **Status legend:** Proposed · Accepted · Superseded (by ADR-XXXX) · Deprecated.

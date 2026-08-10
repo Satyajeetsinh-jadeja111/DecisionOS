@@ -229,6 +229,8 @@ CREATE POLICY tenant_isolation ON decision
 - The app connects as a **non-privileged application role** (never the table owner) so RLS is never bypassed.
 - Both `api` (per request) and `worker` (per task, from the run's `org_id`) set `app.current_org` before any query. An automated test proves a worker cannot read/write across tenants. *(Fixes the V1 silent-bypass risk.)*
 
+> **M1.1 extension (ADR-0018, D-2):** `claim_evidence` and `run_event` carry an added `org_id` (FK → organization) — omitted from the ER above — so org-RLS protects direct queries on them (RLS cannot cascade through foreign keys). `source` remains global reference data (no `org_id`, no RLS). The `evidence.embedding` vector column + HNSW index are deferred to M2 (D-3).
+
 ## 5.7 Soft delete & audit
 - Soft delete on mutable user-facing entities only; a governed GDPR job hard-deletes + purges S3 + writes an audit row.
 - `audit_log` is append-only (no update/delete) for sensitive actions (auth, role change, share, billing, deletion).

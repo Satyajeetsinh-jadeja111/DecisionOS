@@ -13,6 +13,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **M1.2 — Analysis pipeline, LLM gateway (Gemini), connectors & run orchestration
+  ([ADR-0019](docs-v2/adr/0019-pipeline-and-gateway.md)).** The MVP is now runnable
+  end-to-end: the four-role pipeline (Planner → Research → Reason+Verify → Report)
+  driven by a DB-backed, crash-safe/resumable run state machine + Redis queue worker;
+  the provider-agnostic LLM gateway with a real Google Gemini adapter (SDK confined to
+  `app/llm_gateway`, import-linter enforced) plus a deterministic fake provider for
+  tests; three deterministic stub connectors + scheduler; immutable, attributed
+  evidence; deterministic claims with full provenance (verdict → claim → evidence →
+  source) and an insufficient-evidence safety gate; a basic report; idempotent run
+  creation; SSE progress streaming; revocable public report sharing (token-scoped
+  RLS); outcome capture; and per-run token/cost accounting + budget. New run/report/
+  share/outcome API endpoints ([11](docs-v2/11-api-spec.md)), migration 0003, a
+  deterministic `scripts/demo.py`, and unit + integration/E2E tests.
 - Professional repository governance: `LICENSE` (MIT), `README.md`,
   `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `.editorconfig`,
   `.gitattributes`, and a comprehensive `.gitignore`.

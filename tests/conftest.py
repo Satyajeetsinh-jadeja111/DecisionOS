@@ -15,6 +15,9 @@ from fastapi.testclient import TestClient
 
 os.environ.setdefault("DECISIONOS_ENVIRONMENT", "local")
 os.environ.setdefault("DECISIONOS_LOG_JSON", "false")
+# Tests/CI must never call a real model: the deterministic fake provider is the only
+# provider used (U-3). No local AI; no Gemini SDK/API calls in automated tests.
+os.environ.setdefault("DECISIONOS_LLM_PROVIDER", "fake")
 
 
 @pytest.fixture

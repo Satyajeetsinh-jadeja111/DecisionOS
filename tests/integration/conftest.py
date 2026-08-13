@@ -54,9 +54,26 @@ def _fresh_datastore_clients() -> Iterator[None]:
 
     for cached in (get_settings, get_engine, get_redis):
         cached.cache_clear()
+    # Flush Redis (queue + inflight + rate-limit buckets) with a short-lived SYNC
+    # client so each test starts from a clean transport — no stale run jobs leak
+    # across tests. Loop-free, so it never interferes with the test's event loop.
+    _flush_redis_sync()
     yield
     for cached in (get_settings, get_engine, get_redis):
         cached.cache_clear()
+
+
+def _flush_redis_sync() -> None:
+    import redis as _redis
+
+    from app.core.config import Settings
+
+    try:
+        client = _redis.from_url(Settings().redis_url)
+        client.flushdb()
+        client.close()
+    except Exception:  # if Redis is unavailable the integration suite skips anyway
+        pass
 
 
 @pytest.fixture

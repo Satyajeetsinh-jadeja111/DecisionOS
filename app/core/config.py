@@ -93,6 +93,35 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-2.5-flash"
     gemini_model_reasoning: str = "gemini-2.5-pro"
 
+    # --- Minimal AI safety boundary (M1.2 Batch 2; full subsystem is M3) ---
+    pii_redaction_enabled: bool = True
+    # Provider egress allow-list: the gateway refuses to call a provider not listed here.
+    llm_allowed_providers: list[str] = ["fake", "gemini"]
+    # Cap on model-bound text length after sanitization (defense-in-depth).
+    llm_max_input_chars: int = 200_000
+
+    # --- Provider timeouts / retries (M1.2 Gemini adapter, ADR-0016) ---
+    gemini_timeout_seconds: float = 30.0
+    gemini_max_retries: int = 2  # retryable errors only (timeouts / 5xx / rate limit)
+
+    # --- Run orchestration (ADR-0014: DB state-machine + Redis queue) ---
+    run_queue_key: str = "decisionos:runs"
+    run_events_channel_prefix: str = "decisionos:run:"  # + "{run_id}:events"
+    # Reaper: a run whose last event is older than this (and not terminal) is requeued.
+    run_stage_timeout_seconds: int = 120
+    # Stream tokens for SSE (short-lived, single-run, signed; NOT PII — [11 §11.3]).
+    stream_token_ttl_seconds: int = 300
+
+    # --- Cost governance (ADR-0016, [09]) ---
+    # Per-run token budget; the gateway/pipeline fails a run that would exceed it.
+    run_max_tokens: int = 200_000
+    # Estimated price per 1K tokens (USD) by model, "input,output". Best-effort
+    # display only — verify against Google's current pricing. Unknown models → 0.
+    llm_price_per_1k: dict[str, str] = {
+        "gemini-2.5-flash": "0.00035,0.00105",
+        "gemini-2.5-pro": "0.00125,0.005",
+    }
+
 
 @lru_cache
 def get_settings() -> Settings:

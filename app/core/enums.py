@@ -25,6 +25,25 @@ VERDICTS: tuple[str, ...] = ("buy", "buy_with_caution", "do_not_buy", "insuffici
 # report_run.confidence_band ([06], [11] ConfidenceBand) — nullable in DB.
 CONFIDENCE_BANDS: tuple[str, ...] = ("high", "medium", "low", "insufficient")
 
+# Ordered non-terminal pipeline stages (the run advances through these in order).
+RUN_STAGES: tuple[str, ...] = ("planning", "researching", "reasoning", "reporting")
+
+# Terminal run states (no outgoing transitions).
+RUN_TERMINAL: frozenset[str] = frozenset({"complete", "failed", "cancelled"})
+
+# Valid run-status transitions (ADR-0014 state machine). Any non-terminal state may
+# also go to ``failed`` or ``cancelled``; the linear happy path is queued → … → complete.
+RUN_TRANSITIONS: dict[str, frozenset[str]] = {
+    "queued": frozenset({"planning", "failed", "cancelled"}),
+    "planning": frozenset({"researching", "failed", "cancelled"}),
+    "researching": frozenset({"reasoning", "failed", "cancelled"}),
+    "reasoning": frozenset({"reporting", "failed", "cancelled"}),
+    "reporting": frozenset({"complete", "failed", "cancelled"}),
+    "complete": frozenset(),
+    "failed": frozenset(),
+    "cancelled": frozenset(),
+}
+
 # claim.stance ([05] §5.4)
 CLAIM_STANCES: tuple[str, ...] = ("for", "against")
 

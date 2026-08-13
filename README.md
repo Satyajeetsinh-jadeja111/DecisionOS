@@ -26,16 +26,18 @@ The long-term vision is a multi-domain platform, but **V1 focuses on validating 
 
 ## Project status
 
-> **Implementation started — Milestone M0.1 (Repository Foundation) complete.**
+> **Implementation — the MVP runs end-to-end (through Milestone M1.2).**
 > The architecture is **frozen** at **V2 Lean v2.0.0** ([blueprint-freeze.md](docs-v2/blueprint-freeze.md)). Work proceeds milestone by milestone ([sprint-0.md](docs-v2/sprint-0.md)); see the [development log](docs-v2/development-log.md).
 
 | Milestone | Scope | Status |
 |-----------|-------|--------|
 | **M0.1** | Repo, `api`+`worker` skeleton, health, logging, Docker, CI | ✅ Done |
-| M0.2 | Auth, org/membership, RBAC, RLS, DB schema | ⬜ Next (awaiting approval) |
-| M1 | Property domain + 4-role pipeline | ⬜ Planned |
+| **M0.2** | Auth, org/membership, RBAC, RLS, DB schema | ✅ Done |
+| **M1.1** | Property domain config + decision data model | ✅ Done |
+| **M1.2** | 4-role pipeline, LLM gateway (Gemini), connectors, run orchestration, SSE, sharing, outcomes, cost | ✅ Done |
+| M2 | Semantic recall + Trust bands + explainability | ⬜ Next |
 
-M0.1 delivers a runnable, verified foundation — **not** product features yet (no auth, no pipeline, no DB schema).
+Through **M1.2**, a property decision runs the full journey — signup → decision → run → research/evidence → claims → verdict → report → outcome/share — with tenant RLS, provenance, and a provider-agnostic LLM gateway (Google Gemini behind it; a deterministic fake provider in tests). Try it: `make demo`.
 
 ## Core principles
 
@@ -107,13 +109,25 @@ docker compose up --build
 
 ### Backend without Docker
 
+Requires a local PostgreSQL + Redis reachable via the `DECISIONOS_*` env (see `.env.example`).
+
 ```bash
 python -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"      # requires Python 3.12+
 make test lint typecheck
+
+make migrate                 # create schema, RLS, app role, seed connector sources
+make api                     # terminal 1: API  → http://localhost:8000/docs
+make worker                  # terminal 2: pipeline worker (consumes the run queue)
+make demo                    # deterministic end-to-end demo (fake provider + stubs)
 ```
 
-Common tasks are wrapped in the [`Makefile`](Makefile) (`make up`, `make test`, `make lint`, `make fmt`, `make typecheck`).
+The **worker** executes analysis runs off the Redis queue; the **API** serves the app.
+`make demo` (or `DECISIONOS_LLM_PROVIDER=fake python -m scripts.demo`) drives the whole
+flow in-process and needs no external credentials. To use the real model instead, set
+`DECISIONOS_LLM_PROVIDER=gemini` + `DECISIONOS_GEMINI_API_KEY=…` (server-side only).
+
+Common tasks are wrapped in the [`Makefile`](Makefile) (`make up`, `make test`, `make lint`, `make fmt`, `make typecheck`, `make migrate`, `make api`, `make worker`, `make demo`).
 
 ## Contributing
 

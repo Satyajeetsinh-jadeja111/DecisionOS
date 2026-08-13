@@ -64,6 +64,17 @@ class ConflictError(AppError):
     title = "Conflict"
 
 
+class PaymentRequiredError(AppError):
+    """A quota / budget was exceeded ([11] 402)."""
+
+    status_code = 402
+    title = "Payment Required"
+
+
+class InvalidTransitionError(ConflictError):
+    """An illegal run state-machine transition was attempted (ADR-0014)."""
+
+
 class RateLimitedError(AppError):
     status_code = 429
     title = "Too Many Requests"

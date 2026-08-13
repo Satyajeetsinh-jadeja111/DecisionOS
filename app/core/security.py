@@ -60,6 +60,39 @@ def create_access_token(*, user_id: uuid.UUID, org_id: uuid.UUID, role: str) -> 
     )
 
 
+STREAM_TOKEN_TYPE = "stream"
+
+
+def create_stream_token(*, run_id: uuid.UUID, org_id: uuid.UUID) -> str:
+    """Short-lived, single-run signed token for SSE ([11 §11.3]). Not PII."""
+    settings = get_settings()
+    issued = now_utc()
+    claims: dict[str, Any] = {
+        "run": str(run_id),
+        "org": str(org_id),
+        "type": STREAM_TOKEN_TYPE,
+        "iat": int(issued.timestamp()),
+        "exp": int((issued + dt.timedelta(seconds=settings.stream_token_ttl_seconds)).timestamp()),
+    }
+    return jwt.encode(
+        claims, settings.jwt_secret.get_secret_value(), algorithm=settings.jwt_algorithm
+    )
+
+
+def decode_stream_token(token: str) -> dict[str, Any]:
+    """Decode + validate a stream token. Raises ``jwt.PyJWTError`` on failure."""
+    settings = get_settings()
+    claims: dict[str, Any] = jwt.decode(
+        token,
+        settings.jwt_secret.get_secret_value(),
+        algorithms=[settings.jwt_algorithm],
+        options={"require": ["exp", "run", "org"]},
+    )
+    if claims.get("type") != STREAM_TOKEN_TYPE:
+        raise jwt.InvalidTokenError("wrong token type")
+    return claims
+
+
 def decode_access_token(token: str) -> dict[str, Any]:
     """Decode + validate signature/expiry. Raises ``jwt.PyJWTError`` on failure."""
     settings = get_settings()

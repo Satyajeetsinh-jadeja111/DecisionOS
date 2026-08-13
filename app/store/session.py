@@ -30,7 +30,8 @@ from app.store.engine import get_engine
 ORG_GUC = "app.current_org"
 USER_GUC = "app.current_user"
 INVITE_GUC = "app.invite_token"
-_ALLOWED_GUCS = frozenset({ORG_GUC, USER_GUC, INVITE_GUC})
+SHARE_GUC = "app.share_token"  # token-scoped read of a single shared report (M1.2)
+_ALLOWED_GUCS = frozenset({ORG_GUC, USER_GUC, INVITE_GUC, SHARE_GUC})
 
 
 async def set_local_guc(session: AsyncSession, key: str, value: str) -> None:
@@ -63,4 +64,21 @@ async def tenant_session(
                 text(f"SELECT set_config('{ORG_GUC}', :org, true)"),
                 {"org": str(org_id)},
             )
+        yield session
+
+
+@asynccontextmanager
+async def share_session(token_hash: str) -> AsyncIterator[AsyncSession]:
+    """Yield a session whose ``app.share_token`` GUC is set (no org/user context).
+
+    The token-scoped RLS policy (migration 0003) exposes exactly the one shared
+    report/share whose ``token_hash`` matches — used by the public share endpoint,
+    which has no authenticated tenant. The runtime app role is still non-privileged;
+    RLS blocks everything except the matching share.
+    """
+    maker = get_sessionmaker()
+    async with maker() as session, session.begin():
+        await session.execute(
+            text(f"SELECT set_config('{SHARE_GUC}', :t, true)"), {"t": token_hash}
+        )
         yield session

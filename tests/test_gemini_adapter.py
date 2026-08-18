@@ -110,7 +110,9 @@ async def test_non_retryable_error_normalized_and_raised() -> None:
 def test_build_gemini_provider_requires_key(monkeypatch: pytest.MonkeyPatch) -> None:
     from app.core.config import get_settings
 
-    monkeypatch.delenv("DECISIONOS_GEMINI_API_KEY", raising=False)
+    # Empty OS env var overrides any real key in a local .env (pydantic-settings
+    # precedence), so the "no key configured" path is exercised hermetically.
+    monkeypatch.setenv("DECISIONOS_GEMINI_API_KEY", "")
     get_settings.cache_clear()
     try:
         with pytest.raises(RuntimeError):

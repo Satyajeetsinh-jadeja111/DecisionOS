@@ -39,6 +39,16 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    # The worker has no HTTP server, so its liveness is "can it reach its queue?".
+    # (The api uses an HTTP probe above; the shared image bakes no healthcheck.)
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - python -c "import os,redis; redis.from_url(os.environ['DECISIONOS_REDIS_URL']).ping()"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
   web:
     build:

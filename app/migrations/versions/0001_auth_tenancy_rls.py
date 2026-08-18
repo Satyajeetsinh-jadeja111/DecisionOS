@@ -49,15 +49,18 @@ def upgrade() -> None:
     op.execute(f"ALTER ROLE {role} WITH LOGIN NOBYPASSRLS")
 
     # Extensions. citext is required (email column). pgvector is enabled per ADR-0006
-    # (no vector columns until M1.1): created where available (the prod pgvector image),
+    # (no vector columns until M2): created where available (the prod pgvector image),
     # and warn-and-continue where the extension is not installed (e.g. a vanilla dev PG),
-    # so the migration is portable. The undefined_file (58P01) case is the only one skipped.
+    # so the migration is portable. A missing extension surfaces differently across
+    # builds — `undefined_file` (58P01) on a source/apt PG, `feature_not_supported`
+    # (0A000) on the official postgres:16 image — and a non-superuser hits
+    # `insufficient_privilege` (42501); all three are skipped (no vector columns yet).
     op.execute("CREATE EXTENSION IF NOT EXISTS citext")
     op.execute(
         "DO $$ BEGIN "
         "CREATE EXTENSION IF NOT EXISTS vector; "
-        "EXCEPTION WHEN undefined_file THEN "
-        "RAISE WARNING 'pgvector unavailable; skipped (no vector columns in M0.2)'; "
+        "EXCEPTION WHEN undefined_file OR feature_not_supported OR insufficient_privilege THEN "
+        "RAISE WARNING 'pgvector unavailable; skipped (no vector columns until M2)'; "
         "END $$;"
     )
 

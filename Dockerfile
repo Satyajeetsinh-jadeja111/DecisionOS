@@ -25,6 +25,7 @@ COPY --from=builder /opt/venv /opt/venv
 COPY --from=builder /app/app ./app
 USER appuser
 EXPOSE 8000
-HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=5 \
-    CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/v1/health/live').status==200 else 1)"
+# Health checks are defined PER SERVICE in docker-compose.yml, not baked here:
+# this one image runs both the HTTP `api` and the non-HTTP `worker` (a queue
+# consumer). A baked HTTP probe would wrongly mark the worker unhealthy.
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

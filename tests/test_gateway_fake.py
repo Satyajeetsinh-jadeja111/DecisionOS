@@ -71,7 +71,9 @@ def test_get_gateway_gemini_without_key_raises(monkeypatch: pytest.MonkeyPatch) 
     # Gemini is registered (ADR-0016), but building it fails clearly without a key —
     # so tests/CI never accidentally construct a real-provider gateway.
     monkeypatch.setenv("DECISIONOS_LLM_PROVIDER", "gemini")
-    monkeypatch.delenv("DECISIONOS_GEMINI_API_KEY", raising=False)
+    # Force "no usable key" even if a real key is present in a local .env file
+    # (an empty OS env var overrides the .env value in pydantic-settings).
+    monkeypatch.setenv("DECISIONOS_GEMINI_API_KEY", "")
     get_settings.cache_clear()
     get_gateway.cache_clear()
     try:

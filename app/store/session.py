@@ -78,6 +78,16 @@ async def share_session(token_hash: str) -> AsyncIterator[AsyncSession]:
     """
     maker = get_sessionmaker()
     async with maker() as session, session.begin():
+        # Pin a valid-but-non-matching org context (the nil UUID). A pooled connection
+        # can carry ``app.current_org = ''`` reverted from a prior tenant transaction
+        # (a custom GUC reverts to empty string, not NULL, once it has been set), and
+        # the tenant RLS policies cast it via ``::uuid`` — an empty string raises
+        # "invalid input syntax for type uuid". The nil UUID keeps those policies
+        # well-defined (they match no real org) while the share-token policy grants
+        # access to exactly the shared row. (Transaction-local: discarded at COMMIT.)
+        await session.execute(
+            text(f"SELECT set_config('{ORG_GUC}', '00000000-0000-0000-0000-000000000000', true)")
+        )
         await session.execute(
             text(f"SELECT set_config('{SHARE_GUC}', :t, true)"), {"t": token_hash}
         )

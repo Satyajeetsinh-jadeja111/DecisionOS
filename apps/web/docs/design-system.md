@@ -1,28 +1,32 @@
-# DecisionOS — Design System
+# DecisionOS — Design System ("Obsidian & Champagne")
 
-A "Classic Intelligence + Modern SaaS" language: trust, precision, depth, calm. It is
-its own identity — not a clone of any product.
+A warm, premium, **non-blue** identity: **obsidian + champagne gold + jade**. Trust,
+precision, depth, calm — modern, not dated. Its own identity, not a clone.
 
 ## Tokens
-Colors are CSS variables (RGB triplets, so Tailwind `<alpha-value>` works) defined on
-`:root` (dark) and `:root[data-theme="light"]` in `app/globals.css`, surfaced through
-Tailwind as `bg`, `surface`, `elevated`, `border`, `text`, `muted`, `faint`, `gold`,
-`blue`, `cyan`, `success`, `warning`, `danger`.
+Colors are CSS variables (RGB triplets, so Tailwind `<alpha-value>` works) on `:root`
+(dark) and `:root[data-theme="light"]` in `app/globals.css`, surfaced through Tailwind
+as `bg`, `bg-2`, `surface`, `elevated`, `border`, `text`, `muted`, `faint`, `gold`,
+`gold-soft`, `blue`, `cyan`, `success`, `warning`, `danger`.
 
 | Role | Dark | Light |
 |---|---|---|
-| Background | `#07111F` midnight | `#F7F5F0` warm white |
-| Surface / Elevated | `#101D31` / `#14233A` | `#FFFFFF` / `#FCFBF8` |
-| Text / Muted | `#F5F7FA` / `#A9B4C5` | `#111827` / `#475569` |
-| Gold (decision, primary) | `#D6B36A` | `#B0893C` |
-| Blue (intelligence) · Cyan (live) | `#6EA8FE` · `#59C7D9` | `#2B6CD6` · `#2096A8` |
-| Success · Warning · Danger | `#56B88A` · `#E3A85C` · `#D96B6B` | tuned per mode |
+| Background / recessed | `#09090B` obsidian · `#100F12` | `#F4F1E9` ivory · `#FAF8F2` |
+| Surface / Elevated | `#171519` / `#201D22` | `#FFFEFB` / `#FAF8F2` |
+| Text / Muted / Faint | `#F7F5F1` / `#AAA399` / `#787269` | `#1C1712` / `#5C544A` / `#847B70` |
+| **Gold** (decision, primary) | `#E8C580` champagne | `#A68034` |
+| **Jade** (`--blue`, interactive/info) | `#54C2B0` | `#148A78` |
+| **Mint** (`--cyan`, live/real-time) | `#70D8C2` | `#109480` |
+| Success · Warning · Danger | `#5EC696` · `#E4AA60` · `#E26E6E` | `#1E8E60` · `#A87228` · `#C44444` |
 
-**Meaning:** gold = decision / primary / high confidence (used sparingly); blue =
-information / interactive; cyan = live/real-time; green = validated; red = risk.
+**Meaning:** gold = decision / primary / high confidence (sparingly); jade =
+interactive & information (the non-blue accent); mint = live/real-time; green =
+validated; amber = caution; garnet = risk. Note: the `--blue`/`--cyan` **token names**
+are kept for stability but now hold **jade/mint** values — there is no blue in the
+theme. Backgrounds layer soft gold + jade radial glows over obsidian for depth.
 
 Radii: `6 / 10 / 14 / 18px`. Spacing follows a 4px scale. Default theme: **dark**
-(toggle persists to `localStorage` and is applied pre-paint to avoid a flash).
+(toggle persists to `localStorage`, applied pre-paint to avoid a flash).
 
 ## Typography
 - **Inter** — UI (400–700)
@@ -47,12 +51,13 @@ progress transitions. **All motion is disabled under `prefers-reduced-motion`**
 (global CSS rule + the Decision Core drops rotation/parallax).
 
 ## Decision Core (`components/visualizations/decision-core.tsx`)
-A crystalline intelligence core with thin gold/blue orbiting evidence nodes — pure
-SVG + CSS (no WebGL dependency, renders everywhere, degrades gracefully). Props:
-`status` (`idle | running | success | warning | error`) and `size`. Idle breathes,
-running speeds the orbits and pulses nodes, success/error recolor. Mouse parallax
-only when motion is allowed. A future three.js version can swap in behind the same
-props.
+A **real animated WebGL** core via **react-three-fiber + drei**: a champagne
+crystalline icosahedron with a living distort material, emissive jade/gold nodes
+orbiting on tilted rings, and sparkles. `status` (`idle | running | success | warning
+| error`) drives color + speed. It is **code-split** (three.js loads only where a core
+renders), **SSR-safe** (client-only), and **falls back to the SVG/CSS core**
+(`decision-core-svg.tsx`) under `prefers-reduced-motion` or when WebGL is
+unavailable — same `DecisionCore` props everywhere.
 
 ## Accessibility
 Semantic HTML, labelled fields, visible `:focus-visible` outline, keyboard-operable

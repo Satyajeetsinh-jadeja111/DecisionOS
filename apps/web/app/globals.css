@@ -6,43 +6,44 @@
    Dark "intelligence" mode is the primary experience; light "professional" mode
    is designed intentionally (not a mechanical inversion). Values are RGB triplets
    so Tailwind's <alpha-value> works. */
+/* "Obsidian & Champagne" — warm near-black + champagne gold + jade. No navy blue. */
 :root {
-  --bg: 7 17 31;            /* #07111F midnight */
-  --bg-2: 11 22 40;         /* #0B1628 deep navy */
-  --surface: 16 29 49;      /* #101D31 */
-  --elevated: 20 35 58;     /* #14233A */
-  --border: 148 163 184;    /* used at low alpha */
+  --bg: 9 9 11;             /* #09090B obsidian (warm-neutral) */
+  --bg-2: 16 15 18;         /* #100F12 */
+  --surface: 23 21 25;      /* #171519 */
+  --elevated: 32 29 34;     /* #201D22 */
+  --border: 180 172 160;    /* warm gray, applied at low alpha */
   --border-alpha: 0.10;
-  --text: 245 247 250;      /* #F5F7FA */
-  --muted: 169 180 197;     /* #A9B4C5 */
-  --faint: 111 125 145;     /* #6F7D91 */
-  --gold: 214 179 106;      /* #D6B36A */
-  --gold-soft: 232 201 130; /* #E8C982 */
-  --blue: 110 168 254;      /* #6EA8FE */
-  --cyan: 89 199 217;       /* #59C7D9 */
-  --success: 86 184 138;    /* #56B88A */
-  --warning: 227 168 92;    /* #E3A85C */
-  --danger: 217 107 107;    /* #D96B6B */
+  --text: 247 245 241;      /* #F7F5F1 warm white */
+  --muted: 170 163 153;     /* #AAA399 */
+  --faint: 120 114 105;     /* #787269 */
+  --gold: 232 197 128;      /* #E8C580 champagne (primary) */
+  --gold-soft: 244 219 165; /* #F4DBA5 */
+  --blue: 84 194 176;       /* #54C2B0 jade (interactive / info) */
+  --cyan: 112 216 194;      /* #70D8C2 mint (live / real-time) */
+  --success: 94 198 150;    /* #5EC696 */
+  --warning: 228 170 96;    /* #E4AA60 amber */
+  --danger: 226 110 110;    /* #E26E6E garnet */
   color-scheme: dark;
 }
 
 :root[data-theme="light"] {
-  --bg: 247 245 240;        /* #F7F5F0 warm white */
-  --bg-2: 252 251 248;      /* #FCFBF8 paper */
-  --surface: 255 255 255;
-  --elevated: 252 251 248;
-  --border: 15 23 42;
-  --border-alpha: 0.10;
-  --text: 17 24 39;         /* #111827 */
-  --muted: 71 85 105;
-  --faint: 100 116 139;
-  --gold: 176 137 60;
-  --gold-soft: 200 163 92;
-  --blue: 43 108 214;
-  --cyan: 32 150 168;
-  --success: 34 139 94;
-  --warning: 180 120 40;
-  --danger: 200 70 70;
+  --bg: 244 241 233;        /* #F4F1E9 warm ivory */
+  --bg-2: 250 248 242;      /* #FAF8F2 paper */
+  --surface: 255 254 251;
+  --elevated: 250 248 242;
+  --border: 46 38 30;       /* warm ink at low alpha */
+  --border-alpha: 0.12;
+  --text: 28 23 18;         /* #1C1712 ink */
+  --muted: 92 84 74;
+  --faint: 132 123 112;
+  --gold: 166 128 52;       /* deeper champagne for AA contrast */
+  --gold-soft: 196 156 88;
+  --blue: 20 138 120;       /* jade */
+  --cyan: 16 148 128;
+  --success: 30 142 96;
+  --warning: 168 114 40;
+  --danger: 196 68 68;
   color-scheme: light;
 }
 
@@ -57,9 +58,11 @@ body {
 
 body {
   background:
-    radial-gradient(1200px 600px at 50% -10%, rgb(var(--blue) / 0.08), transparent 55%),
-    radial-gradient(900px 500px at 100% 0%, rgb(var(--gold) / 0.05), transparent 45%),
+    radial-gradient(1100px 560px at 50% -12%, rgb(var(--gold) / 0.12), transparent 56%),
+    radial-gradient(820px 520px at 100% -5%, rgb(var(--blue) / 0.07), transparent 52%),
+    radial-gradient(700px 700px at 0% 100%, rgb(var(--gold) / 0.04), transparent 55%),
     rgb(var(--bg));
+  background-attachment: fixed;
   color: rgb(var(--text));
   font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;

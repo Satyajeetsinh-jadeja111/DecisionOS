@@ -1,10 +1,69 @@
 import type { Config } from "tailwindcss";
 
+/**
+ * DecisionOS design system — "Classic Intelligence + Modern SaaS".
+ * Colors are driven by CSS variables (see app/globals.css) so dark/light modes
+ * swap intentionally rather than by mechanical inversion.
+ */
 const config: Config = {
-  content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
-  darkMode: "media",
+  content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
+  darkMode: ["class", '[data-theme="dark"]'],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        bg: "rgb(var(--bg) / <alpha-value>)",
+        "bg-2": "rgb(var(--bg-2) / <alpha-value>)",
+        surface: "rgb(var(--surface) / <alpha-value>)",
+        elevated: "rgb(var(--elevated) / <alpha-value>)",
+        border: "rgb(var(--border) / <alpha-value>)",
+        text: "rgb(var(--text) / <alpha-value>)",
+        muted: "rgb(var(--muted) / <alpha-value>)",
+        faint: "rgb(var(--faint) / <alpha-value>)",
+        gold: "rgb(var(--gold) / <alpha-value>)",
+        "gold-soft": "rgb(var(--gold-soft) / <alpha-value>)",
+        blue: "rgb(var(--blue) / <alpha-value>)",
+        cyan: "rgb(var(--cyan) / <alpha-value>)",
+        success: "rgb(var(--success) / <alpha-value>)",
+        warning: "rgb(var(--warning) / <alpha-value>)",
+        danger: "rgb(var(--danger) / <alpha-value>)",
+      },
+      fontFamily: {
+        sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+        serif: ["Instrument Serif", "ui-serif", "Georgia", "serif"],
+        mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "monospace"],
+      },
+      borderRadius: { sm: "6px", DEFAULT: "10px", md: "10px", lg: "14px", xl: "18px" },
+      boxShadow: {
+        panel: "0 1px 2px rgba(0,0,0,0.25), 0 12px 40px -12px rgba(0,0,0,0.45)",
+        glow: "0 0 0 1px rgb(var(--gold) / 0.4), 0 0 32px -8px rgb(var(--gold) / 0.35)",
+        "glow-blue": "0 0 0 1px rgb(var(--blue) / 0.4), 0 0 32px -8px rgb(var(--blue) / 0.35)",
+      },
+      keyframes: {
+        "fade-up": {
+          from: { opacity: "0", transform: "translateY(10px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
+        "fade-in": { from: { opacity: "0" }, to: { opacity: "1" } },
+        shimmer: { "100%": { transform: "translateX(100%)" } },
+        spin: { to: { transform: "rotate(360deg)" } },
+        breathe: {
+          "0%,100%": { transform: "scale(1)", opacity: "0.85" },
+          "50%": { transform: "scale(1.03)", opacity: "1" },
+        },
+        orbit: { to: { transform: "rotate(360deg)" } },
+        pulse: {
+          "0%,100%": { opacity: "1" },
+          "50%": { opacity: "0.35" },
+        },
+      },
+      animation: {
+        "fade-up": "fade-up 0.5s cubic-bezier(0.16,1,0.3,1) both",
+        "fade-in": "fade-in 0.4s ease both",
+        shimmer: "shimmer 1.6s infinite",
+        breathe: "breathe 4s ease-in-out infinite",
+        "spin-slow": "spin 2.4s linear infinite",
+      },
+    },
   },
   plugins: [],
 };

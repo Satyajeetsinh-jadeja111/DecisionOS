@@ -232,3 +232,18 @@ async def test_run_cross_tenant_isolation() -> None:
         assert (await ac.get(f"/v1/runs/{run_a}", headers=headers_b)).status_code == 404
         assert (await ac.get(f"/v1/runs/{run_a}/report", headers=headers_b)).status_code == 404
         assert (await ac.get(f"/v1/runs/{run_a}/evidence", headers=headers_b)).status_code == 404
+
+
+async def test_list_runs_for_decision() -> None:
+    """GET /decisions/{id}/runs returns the decision's runs, newest first (frontend)."""
+    async with _api() as ac:
+        headers, _ = await _signup(ac)
+        decision_id = await _create_decision(ac, headers)
+        assert (await ac.get(f"/v1/decisions/{decision_id}/runs", headers=headers)).json() == []
+        run_id = (
+            await ac.post(f"/v1/decisions/{decision_id}/runs", json={}, headers=headers)
+        ).json()["run_id"]
+        listed = (await ac.get(f"/v1/decisions/{decision_id}/runs", headers=headers)).json()
+        assert len(listed) == 1
+        assert listed[0]["run_id"] == run_id
+        assert listed[0]["decision_id"] == decision_id

@@ -13,6 +13,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Frontend — Property Intelligence web app (`apps/web`).** A real Next.js 14
+  (App Router) + strict-TypeScript + Tailwind frontend wired to the live API,
+  replacing the placeholder shell: marketing landing, auth, dashboard, a
+  create-decision wizard, the decision workspace (overview / evidence / claims /
+  report) with **live SSE run progress**, verdict + provenance, an editorial report,
+  public report sharing, and outcome capture. Dark/light design system, an SVG/CSS
+  "Decision Core", ⌘K command palette, RBAC-aware UI, and full loading/empty/error
+  states — with no fabricated data. Adds read-only `GET /decisions/{id}/runs` to the
+  backend (with a regression test) purely to support the UI. See
+  [`apps/web/README.md`](apps/web/README.md).
 - **M1.2 — Analysis pipeline, LLM gateway (Gemini), connectors & run orchestration
   ([ADR-0019](docs-v2/adr/0019-pipeline-and-gateway.md)).** The MVP is now runnable
   end-to-end: the four-role pipeline (Planner → Research → Reason+Verify → Report)

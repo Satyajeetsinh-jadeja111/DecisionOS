@@ -82,6 +82,15 @@ async def create_run(
     )
 
 
+@router.get("/decisions/{decision_id}/runs", response_model=list[RunResponse])
+async def list_runs(
+    decision_id: uuid.UUID, principal: Principal = Depends(rate_limit_api)
+) -> list[RunResponse]:
+    """Runs for a decision, newest first (powers the workspace run history)."""
+    runs = await run_service.list_runs(org_id=principal.org_id, decision_id=decision_id)
+    return [_run_response(r, None) for r in runs]
+
+
 @router.get("/runs/{run_id}", response_model=RunResponse)
 async def get_run(run_id: uuid.UUID, principal: Principal = Depends(rate_limit_api)) -> RunResponse:
     run, report_id = await run_service.get_run(org_id=principal.org_id, run_id=run_id)

@@ -2,8 +2,52 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ----------------------------------------------------------------- Design tokens
+   Dark "intelligence" mode is the primary experience; light "professional" mode
+   is designed intentionally (not a mechanical inversion). Values are RGB triplets
+   so Tailwind's <alpha-value> works. */
 :root {
-  color-scheme: light dark;
+  --bg: 7 17 31;            /* #07111F midnight */
+  --bg-2: 11 22 40;         /* #0B1628 deep navy */
+  --surface: 16 29 49;      /* #101D31 */
+  --elevated: 20 35 58;     /* #14233A */
+  --border: 148 163 184;    /* used at low alpha */
+  --border-alpha: 0.10;
+  --text: 245 247 250;      /* #F5F7FA */
+  --muted: 169 180 197;     /* #A9B4C5 */
+  --faint: 111 125 145;     /* #6F7D91 */
+  --gold: 214 179 106;      /* #D6B36A */
+  --gold-soft: 232 201 130; /* #E8C982 */
+  --blue: 110 168 254;      /* #6EA8FE */
+  --cyan: 89 199 217;       /* #59C7D9 */
+  --success: 86 184 138;    /* #56B88A */
+  --warning: 227 168 92;    /* #E3A85C */
+  --danger: 217 107 107;    /* #D96B6B */
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: 247 245 240;        /* #F7F5F0 warm white */
+  --bg-2: 252 251 248;      /* #FCFBF8 paper */
+  --surface: 255 255 255;
+  --elevated: 252 251 248;
+  --border: 15 23 42;
+  --border-alpha: 0.10;
+  --text: 17 24 39;         /* #111827 */
+  --muted: 71 85 105;
+  --faint: 100 116 139;
+  --gold: 176 137 60;
+  --gold-soft: 200 163 92;
+  --blue: 43 108 214;
+  --cyan: 32 150 168;
+  --success: 34 139 94;
+  --warning: 180 120 40;
+  --danger: 200 70 70;
+  color-scheme: light;
+}
+
+* {
+  border-color: rgb(var(--border) / var(--border-alpha));
 }
 
 html,
@@ -12,11 +56,108 @@ body {
 }
 
 body {
-  @apply bg-white text-neutral-900 antialiased;
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgb(var(--blue) / 0.08), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, rgb(var(--gold) / 0.05), transparent 45%),
+    rgb(var(--bg));
+  color: rgb(var(--text));
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-@media (prefers-color-scheme: dark) {
-  body {
-    @apply bg-neutral-950 text-neutral-100;
+/* Utility layers ------------------------------------------------------------- */
+@layer components {
+  .panel {
+    @apply rounded-lg border bg-surface/70 shadow-panel backdrop-blur-sm;
+  }
+  .hairline {
+    background-image: linear-gradient(
+      to right,
+      transparent,
+      rgb(var(--border) / 0.25),
+      transparent
+    );
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(rgb(var(--border) / 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--border) / 0.06) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Focus visibility (accessibility) ------------------------------------------ */
+:focus-visible {
+  outline: 2px solid rgb(var(--blue));
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: rgb(var(--gold) / 0.3);
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--border) / 0.25);
+  border-radius: 999px;
+}
+
+/* Decision Core orbital motion */
+@keyframes dc-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes dc-orbit-rev {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes dc-pulse {
+  0%,
+  100% {
+    opacity: 0.9;
+    r: 4;
+  }
+  50% {
+    opacity: 0.4;
+    r: 5.5;
+  }
+}
+.dc-orbit {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dc-orbit 22s linear infinite;
+}
+.dc-orbit-rev {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dc-orbit-rev 30s linear infinite;
+}
+.dc-running .dc-orbit {
+  animation-duration: 9s;
+}
+.dc-running .dc-orbit-rev {
+  animation-duration: 12s;
+}
+
+/* Respect reduced motion globally: kill non-essential animation. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
 }

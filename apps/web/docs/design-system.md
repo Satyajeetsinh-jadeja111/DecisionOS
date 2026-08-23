@@ -11,13 +11,14 @@ as `bg`, `bg-2`, `surface`, `elevated`, `border`, `text`, `muted`, `faint`, `gol
 
 | Role | Dark | Light |
 |---|---|---|
-| Background / recessed | `#09090B` obsidian · `#100F12` | `#F4F1E9` ivory · `#FAF8F2` |
-| Surface / Elevated | `#171519` / `#201D22` | `#FFFEFB` / `#FAF8F2` |
-| Text / Muted / Faint | `#F7F5F1` / `#AAA399` / `#787269` | `#1C1712` / `#5C544A` / `#847B70` |
-| **Gold** (decision, primary) | `#E8C580` champagne | `#A68034` |
-| **Jade** (`--blue`, interactive/info) | `#54C2B0` | `#148A78` |
-| **Mint** (`--cyan`, live/real-time) | `#70D8C2` | `#109480` |
-| Success · Warning · Danger | `#5EC696` · `#E4AA60` · `#E26E6E` | `#1E8E60` · `#A87228` · `#C44444` |
+| Background / deep | `#080807` obsidian · `#0B0A09` | `#F3EFE6` ivory · `#F8F4EA` |
+| Surface / Elevated / Raised | `#12110F` / `#191713` / `#211E18` | `#FFFDF8` / `#F8F4EA` / `#FFFDF8` |
+| Text / Secondary / Muted | `#F5F1E8` / `#B7B0A3` / `#817A70` | `#1D1813` / `#756D62` / `#847B76` |
+| **Champagne** (`--gold`, primary) | `#E8C580` (highlight `#F4DCA8`, shadow `#A6813E`) | `#A68034` |
+| **Jade** (`--blue`, interactive/info) | `#55C5B2` | `#168878` |
+| **Mint** (`--cyan`, live/real-time) | `#7ADAC7` | `#168878` |
+| Success · Warning · Danger | `#62C99A` · `#E4AD62` · `#D96B6B` | `#378D62` · `#B97827` · `#B44E4E` |
+| Borders | champagne-tinted @ 12% / 24% | ink-tinted @ 12% |
 
 **Meaning:** gold = decision / primary / high confidence (sparingly); jade =
 interactive & information (the non-blue accent); mint = live/real-time; green =
@@ -50,14 +51,24 @@ restrained: opacity fades, small `translateY`, `scale(0.98→1)`, ring/orbit pul
 progress transitions. **All motion is disabled under `prefers-reduced-motion`**
 (global CSS rule + the Decision Core drops rotation/parallax).
 
-## Decision Core (`components/visualizations/decision-core.tsx`)
-A **real animated WebGL** core via **react-three-fiber + drei**: a champagne
-crystalline icosahedron with a living distort material, emissive jade/gold nodes
-orbiting on tilted rings, and sparkles. `status` (`idle | running | success | warning
-| error`) drives color + speed. It is **code-split** (three.js loads only where a core
-renders), **SSR-safe** (client-only), and **falls back to the SVG/CSS core**
-(`decision-core-svg.tsx`) under `prefers-reduced-motion` or when WebGL is
-unavailable — same `DecisionCore` props everywhere.
+## Decision Intelligence Core (`components/visualizations/decision-core.tsx`)
+A **real animated WebGL** object via **react-three-fiber + drei**: a multi-layer
+crystal — a luminous faceted inner icosahedron, a translucent obsidian-glass shell,
+and a champagne wire lattice — with an **internal jade light source**, evidence nodes
+(with soft haloes) orbiting on thin arcs, and floating dust (Sparkles). `status`
+(`idle | running | success | warning | error`) recolors and re-paces it (running
+speeds the orbits + brightens; failed desaturates to a restrained garnet). Subtle,
+lerped **pointer parallax**; **lower geometry** at small sizes. It is **code-split**
+(three.js loads only where a core renders), **SSR-safe** (client-only), and **falls
+back to the SVG/CSS core** (`decision-core-svg.tsx`) under `prefers-reduced-motion` or
+without WebGL — same `DecisionCore` props everywhere.
+
+## Motion
+Scroll reveals via **Framer Motion** (`components/motion/reveal.tsx`: `Reveal`,
+`RevealLines`) with editorial easing `cubic-bezier(.22,1,.36,1)` and timings
+120–1400ms. Reduced-motion renders everything statically. The atmospheric background
+(faint champagne architectural grid + film grain + soft radial light) is CSS-only at
+very low opacity — depth without noise.
 
 ## Accessibility
 Semantic HTML, labelled fields, visible `:focus-visible` outline, keyboard-operable

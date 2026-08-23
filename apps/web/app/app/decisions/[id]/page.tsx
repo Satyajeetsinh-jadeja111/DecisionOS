@@ -107,7 +107,7 @@ export default function WorkspacePage({ params }: { params: { id: string } }): J
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <div>
+      <div data-print-hide>
         <Link href="/app/decisions" className="inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-text">
           <Icon name="chevron-left" size={15} /> Decisions
         </Link>
@@ -145,7 +145,8 @@ export default function WorkspacePage({ params }: { params: { id: string } }): J
 
       {startError ? <InlineAlert tone="danger">{startError}</InlineAlert> : null}
 
-      <Tabs
+      <div data-print-hide>
+        <Tabs
         items={[
           { key: "overview", label: "Overview" },
           { key: "evidence", label: "Evidence", count: evidenceQ.data?.length },
@@ -155,6 +156,7 @@ export default function WorkspacePage({ params }: { params: { id: string } }): J
         value={tab}
         onChange={setTab}
       />
+      </div>
 
       {tab === "overview" ? (
         <div className="space-y-5">
@@ -320,7 +322,7 @@ function ReportTab({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div data-print-hide className="flex flex-wrap items-center justify-between gap-3">
         <SectionTitle>Intelligence report</SectionTitle>
         <div className="flex items-center gap-2">
           <Button variant="secondary" size="sm" icon="download" onClick={() => window.print()}>
@@ -352,7 +354,11 @@ function ReportTab({
         </Card>
       ) : null}
       <ReportView content={reportQ.data.content} generatedAt={formatDate(reportRunFinishedAt)} />
-      {runId ? <OutcomeCard runId={runId} disabled={!writable} /> : null}
+      {runId ? (
+        <div data-print-hide>
+          <OutcomeCard runId={runId} disabled={!writable} />
+        </div>
+      ) : null}
     </div>
   );
 }

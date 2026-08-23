@@ -41,6 +41,7 @@ const NAV: { title: string | null; items: NavItem[] }[] = [
     title: "Organization",
     items: [
       { label: "Members", icon: "members", href: "/app/settings" },
+      { label: "Billing", icon: "wallet", href: "/app/billing" },
       { label: "Settings", icon: "settings", href: "/app/settings" },
     ],
   },
@@ -224,7 +225,7 @@ export function AppShell({ children }: { children: ReactNode }): JSX.Element {
       {/* Desktop sidebar */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-border/50 bg-bg-2/60 backdrop-blur-sm md:flex",
+          "fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-border/50 bg-bg-2/60 backdrop-blur-sm md:flex print:hidden",
           collapsed ? "w-[72px]" : "w-[260px]",
         )}
       >
@@ -255,8 +256,8 @@ export function AppShell({ children }: { children: ReactNode }): JSX.Element {
       ) : null}
 
       {/* Main column */}
-      <div className={cn("flex min-h-screen flex-col transition-[padding]", collapsed ? "md:pl-[72px]" : "md:pl-[260px]")}>
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border/50 bg-bg/80 px-4 backdrop-blur-md sm:px-6">
+      <div className={cn("flex min-h-screen flex-col transition-[padding] print:!pl-0", collapsed ? "md:pl-[72px]" : "md:pl-[260px]")}>
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border/50 bg-bg/80 px-4 backdrop-blur-md sm:px-6 print:hidden">
           <button
             className="grid h-9 w-9 place-items-center rounded-md text-muted hover:bg-elevated md:hidden"
             onClick={() => setDrawer(true)}

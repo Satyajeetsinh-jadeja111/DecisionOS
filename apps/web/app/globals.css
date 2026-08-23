@@ -193,6 +193,46 @@ body > * {
   animation-duration: 12s;
 }
 
+/* Print: a clean editorial report document (browser "Save as PDF"). Forces a light
+   palette, drops the atmosphere/shadows, and hides all app chrome. */
+@media print {
+  :root,
+  :root[data-theme="dark"],
+  :root[data-theme="light"] {
+    --bg: 255 255 255;
+    --bg-2: 255 255 255;
+    --surface: 255 255 255;
+    --elevated: 247 243 235;
+    --raised: 255 255 255;
+    --text: 24 20 16;
+    --muted: 70 64 56;
+    --faint: 116 108 98;
+    --border: 24 20 16;
+    --border-alpha: 0.18;
+    --gold: 150 116 46;
+    color-scheme: light;
+  }
+  body {
+    background: #fff !important;
+  }
+  body::before,
+  body::after {
+    display: none !important;
+  }
+  [data-print-hide] {
+    display: none !important;
+  }
+  [class*="shadow"] {
+    box-shadow: none !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+  a[href]::after {
+    content: "";
+  }
+}
+
 /* Respect reduced motion globally: kill non-essential animation. */
 @media (prefers-reduced-motion: reduce) {
   *,

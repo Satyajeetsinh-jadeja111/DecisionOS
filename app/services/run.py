@@ -13,6 +13,7 @@ import secrets
 import uuid
 from dataclasses import dataclass
 
+from app.billing import token_limit as plan_token_limit
 from app.core.config import get_settings
 from app.core.errors import ConflictError, NotFoundError, PaymentRequiredError
 from app.core.security import hash_token, now_utc
@@ -23,6 +24,7 @@ from app.store.repositories import claims as claims_repo
 from app.store.repositories import decisions as decisions_repo
 from app.store.repositories import evidence as evidence_repo
 from app.store.repositories import idempotency as idempotency_repo
+from app.store.repositories import orgs as orgs_repo
 from app.store.repositories import outcomes as outcomes_repo
 from app.store.repositories import reports as reports_repo
 from app.store.repositories import run_events as events_repo
@@ -57,14 +59,24 @@ async def create_run(
         if decision is None or decision.deleted_at is not None:
             raise NotFoundError("decision not found")
 
-        # Tenant-budget admission control (M3 cost governance): a fresh run is refused
-        # (402) once the org's cumulative token budget is exhausted. Replays of an
-        # existing idempotency key are always allowed through.
-        budget = get_settings().tenant_run_token_budget
+        # Tenant-budget admission control (M3 cost + M4 plans): a fresh run is refused
+        # (402) once the org's cumulative token budget is exhausted. The effective
+        # limit is the tighter of the org's plan quota and the config fallback; an
+        # unlimited plan uses only the config value. Replays are always allowed.
+        org = await orgs_repo.get_org(s, org_id)
+        _limits = [
+            x
+            for x in (
+                plan_token_limit(org.plan if org else None),
+                get_settings().tenant_run_token_budget,
+            )
+            if x is not None
+        ]
+        budget = min(_limits) if _limits else None
         used = await runs_repo.total_tokens_for_org(s, org_id)
 
         if idempotency_key is None:
-            if used >= budget:
+            if budget is not None and used >= budget:
                 raise PaymentRequiredError("organization token budget exhausted")
             run = await runs_repo.create(s, decision_id=decision_id, org_id=org_id)
             fresh = True
@@ -81,7 +93,7 @@ async def create_run(
                 if existing is None:
                     raise NotFoundError("run not found")
                 return RunCreation(run_id=existing.id, status=existing.status, replayed=True)
-            if used >= budget:
+            if budget is not None and used >= budget:
                 raise PaymentRequiredError("organization token budget exhausted")
             run = await runs_repo.create(s, decision_id=decision_id, org_id=org_id)
             row.run_id = run.id

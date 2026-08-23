@@ -115,9 +115,13 @@ class Settings(BaseSettings):
     # --- Cost governance (ADR-0016, [09]) ---
     # Per-run token budget; the gateway/pipeline fails a run that would exceed it.
     run_max_tokens: int = 200_000
-    # Cumulative per-org (tenant) token budget — admission control at run creation
-    # returns 402 when exhausted (M3 cost governance, [09]).
+    # Cumulative per-org (tenant) token budget fallback — used only when a plan does
+    # not define a limit. Plans (app/billing) are the primary quota source (M3/M4).
     tenant_run_token_budget: int = 5_000_000
+
+    # --- Billing (M4) — provider-independent; blank = mock/dev (never charges) ---
+    # Server-side only; from the secret store in prod; never exposed to apps/web.
+    stripe_secret_key: SecretStr | None = None
     # Estimated price per 1K tokens (USD) by model, "input,output". Best-effort
     # display only — verify against Google's current pricing. Unknown models → 0.
     llm_price_per_1k: dict[str, str] = {

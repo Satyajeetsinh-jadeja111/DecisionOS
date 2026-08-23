@@ -253,6 +253,22 @@ async def test_list_runs_for_decision() -> None:
         assert listed[0]["decision_id"] == decision_id
 
 
+async def test_billing_status_and_mock_checkout() -> None:
+    """GET /billing reports plan + usage; checkout is honest about no provider (M4)."""
+    async with _api() as ac:
+        headers, _ = await _signup(ac)
+        status = (await ac.get("/v1/billing", headers=headers)).json()
+        assert status["plan_key"] == "free"
+        assert status["token_limit"] == 200_000
+        assert status["provider_configured"] is False
+        assert any(p["current"] for p in status["plans"])
+        # Owner can attempt checkout; the mock never fakes success.
+        checkout = await ac.post("/v1/billing/checkout", json={"plan_key": "pro"}, headers=headers)
+        assert checkout.status_code == 200
+        assert checkout.json()["configured"] is False
+        assert checkout.json()["checkout_url"] is None
+
+
 async def test_tenant_budget_admission_control(monkeypatch) -> None:  # type: ignore[no-untyped-def]
     """A fresh run is refused with 402 once the org token budget is exhausted (M3)."""
     from app.core.config import get_settings

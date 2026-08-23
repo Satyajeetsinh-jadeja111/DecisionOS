@@ -13,6 +13,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **M4 billing + product surfaces.** Provider-independent billing boundary
+  (`app/billing`) with a Free/Pro/Team/Enterprise plan catalog + token quotas and a
+  mock provider that never fakes payments; **plan-based run admission (402)**; a
+  `GET /billing` usage API; a **Billing & usage** page; **member invitations** in
+  Settings; and **PDF-via-print** for the editorial report. Stripe integration is the
+  abstraction + mock only (no charges) until credentials are configured.
+- **M2/M3 trust + safety increment.** Deterministic confidence bands + FACT/INFERENCE/
+  UNKNOWN/CONFLICT epistemics; a real evaluation gate; SSRF guard; prompt-injection
+  trust boundary; tenant token budgets. (See [milestone-plans.md](docs-v2/milestone-plans.md).)
 - **Frontend — Property Intelligence web app (`apps/web`).** A real Next.js 14
   (App Router) + strict-TypeScript + Tailwind frontend wired to the live API,
   replacing the placeholder shell: marketing landing, auth, dashboard, a

@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.trust import CONFLICT, FACT, INFERENCE, UNKNOWN, classify_evidence
+
 
 def build_content(
     *,
@@ -25,10 +27,21 @@ def build_content(
     for_claims = [c for c in claims if c["stance"] == "for"]
     against_claims = [c for c in claims if c["stance"] == "against"]
 
+    # Epistemic labelling (M2): each evidence item is a FACT (authoritative, certain)
+    # or an INFERENCE; missing critical items are UNKNOWNs; against-claims are
+    # CONFLICTs. Nothing is asserted beyond what the evidence supports.
     evidence_flat: list[dict[str, Any]] = []
     for c in claims:
         for ev in c["evidence"]:
-            evidence_flat.append({**ev, "checklist_item": c["checklist_item"]})
+            evidence_flat.append(
+                {
+                    **ev,
+                    "checklist_item": c["checklist_item"],
+                    "kind": classify_evidence(
+                        ev.get("source_tier"), ev.get("extraction_certainty")
+                    ),
+                }
+            )
 
     next_actions: list[str] = []
     for item in coverage.get("missing_items", []):
@@ -60,4 +73,11 @@ def build_content(
         "risks": [c["statement"] for c in against_claims],
         "recommended_next_actions": next_actions,
         "coverage": coverage,
+        # Epistemic breakdown for the Explainability UI.
+        "epistemics": {
+            FACT: sum(1 for e in evidence_flat if e["kind"] == FACT),
+            INFERENCE: sum(1 for e in evidence_flat if e["kind"] == INFERENCE),
+            CONFLICT: len(against_claims),
+            UNKNOWN: len(coverage.get("missing_items", [])),
+        },
     }

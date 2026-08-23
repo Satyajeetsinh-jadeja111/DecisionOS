@@ -40,6 +40,7 @@ from app.store.repositories import run_events as events_repo
 from app.store.repositories import runs as runs_repo
 from app.store.repositories import sources as sources_repo
 from app.store.session import tenant_session
+from app.trust import compute_band
 
 logger = logging.getLogger("app.pipeline")
 
@@ -236,7 +237,15 @@ async def _do_reasoning(ctx: _Ctx) -> None:
         ]
     specs = reasoning.build_claim_specs(views)
     coverage = reasoning.compute_coverage(ctx.critical_items, views)
-    signals = reasoning.trust_signals(coverage, specs)
+    conflicts = sum(1 for spec in specs if spec.stance == "against")
+    against_critical = any(
+        spec.stance == "against" and spec.checklist_item in ctx.critical_items for spec in specs
+    )
+    # Deterministic confidence band (M2, ADR-0010) — computed by the Trust rubric,
+    # never by the model.
+    band, signals = compute_band(
+        coverage, [r.source_tier for r in rows], conflicts, against_critical
+    )
 
     # 2. Candidate verdict via the gateway (outside txn), only if coverage complete.
     verdict_tokens = 0
@@ -295,6 +304,7 @@ async def _do_reasoning(ctx: _Ctx) -> None:
                 "trust_signals": signals,
                 "verdict_candidate": verdict,
                 "verdict_rationale": rationale,
+                "confidence_band": band,
             },
         )
         await events_repo.append(
@@ -329,6 +339,7 @@ async def _do_reporting(ctx: _Ctx) -> None:
                             "source_tier": e.source_tier,
                             "license": e.license,
                             "freshness": e.freshness,
+                            "extraction_certainty": e.extraction_certainty,
                         }
                         for e in evs
                     ],
@@ -389,12 +400,14 @@ async def _do_complete(ctx: _Ctx) -> None:
         verdict = str(checkpoint.get("verdict_candidate", "insufficient_evidence"))
         coverage = checkpoint.get("coverage", {})
         signals = checkpoint.get("trust_signals")
+        band = checkpoint.get("confidence_band")
         await runs_repo.finalize(
             s,
             run,
             verdict=verdict,
             coverage=coverage,
             trust_signals=signals,
+            confidence_band=band if isinstance(band, str) else None,
             tokens=run.tokens or 0,
             cost_usd=run.cost_usd or Decimal("0.0000"),
         )

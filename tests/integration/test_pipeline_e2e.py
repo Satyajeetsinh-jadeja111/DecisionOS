@@ -92,6 +92,10 @@ async def test_full_property_flow() -> None:
         for section in ("recommendation", "why", "evidence", "risks", "recommended_next_actions"):
             assert section in content
         assert content["recommendation"]["verdict"] == run["verdict"]
+        # M2: deterministic confidence band + epistemic labels are present.
+        assert run["confidence_band"] in {"high", "medium", "low", "insufficient"}
+        assert "epistemics" in content
+        assert all(e.get("kind") in {"fact", "inference"} for e in content["evidence"])
 
         out = await ac.post(
             f"/v1/runs/{run_id}/outcome",
@@ -247,3 +251,24 @@ async def test_list_runs_for_decision() -> None:
         assert len(listed) == 1
         assert listed[0]["run_id"] == run_id
         assert listed[0]["decision_id"] == decision_id
+
+
+async def test_tenant_budget_admission_control(monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """A fresh run is refused with 402 once the org token budget is exhausted (M3)."""
+    from app.core.config import get_settings
+
+    async with _api() as ac:
+        headers, org_id = await _signup(ac)
+        decision_id = await _create_decision(ac, headers)
+        run_id = (
+            await ac.post(f"/v1/decisions/{decision_id}/runs", json={}, headers=headers)
+        ).json()["run_id"]
+        assert await execute_run(uuid.UUID(run_id), org_id) == "complete"  # accrues tokens
+
+        monkeypatch.setenv("DECISIONOS_TENANT_RUN_TOKEN_BUDGET", "1")
+        get_settings.cache_clear()
+        try:
+            resp = await ac.post(f"/v1/decisions/{decision_id}/runs", json={}, headers=headers)
+            assert resp.status_code == 402
+        finally:
+            get_settings.cache_clear()

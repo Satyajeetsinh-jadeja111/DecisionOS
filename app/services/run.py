@@ -13,7 +13,8 @@ import secrets
 import uuid
 from dataclasses import dataclass
 
-from app.core.errors import ConflictError, NotFoundError
+from app.core.config import get_settings
+from app.core.errors import ConflictError, NotFoundError, PaymentRequiredError
 from app.core.security import hash_token, now_utc
 from app.models import Claim, Evidence, Outcome, Report, ReportRun, ReportShare, RunEvent
 from app.store.queue import enqueue_run
@@ -56,7 +57,15 @@ async def create_run(
         if decision is None or decision.deleted_at is not None:
             raise NotFoundError("decision not found")
 
+        # Tenant-budget admission control (M3 cost governance): a fresh run is refused
+        # (402) once the org's cumulative token budget is exhausted. Replays of an
+        # existing idempotency key are always allowed through.
+        budget = get_settings().tenant_run_token_budget
+        used = await runs_repo.total_tokens_for_org(s, org_id)
+
         if idempotency_key is None:
+            if used >= budget:
+                raise PaymentRequiredError("organization token budget exhausted")
             run = await runs_repo.create(s, decision_id=decision_id, org_id=org_id)
             fresh = True
         else:
@@ -72,6 +81,8 @@ async def create_run(
                 if existing is None:
                     raise NotFoundError("run not found")
                 return RunCreation(run_id=existing.id, status=existing.status, replayed=True)
+            if used >= budget:
+                raise PaymentRequiredError("organization token budget exhausted")
             run = await runs_repo.create(s, decision_id=decision_id, org_id=org_id)
             row.run_id = run.id
             await s.flush()

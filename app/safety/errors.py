@@ -15,3 +15,11 @@ class EgressNotAllowedError(SafetyError):
 
 class ToolArgumentError(SafetyError):
     """Tool/function arguments failed typed validation."""
+
+
+class SsrfError(SafetyError):
+    """A fetch target failed the SSRF / egress URL validation (fail-closed)."""
+
+
+class PromptInjectionError(SafetyError):
+    """Untrusted content attempted to override instructions (fail-closed)."""

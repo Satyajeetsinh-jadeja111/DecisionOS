@@ -11,7 +11,7 @@ import uuid
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.enums import RUN_TRANSITIONS
@@ -38,6 +38,17 @@ async def list_for_decision(session: AsyncSession, decision_id: uuid.UUID) -> li
         .order_by(ReportRun.created_at.desc())
     )
     return list(result.scalars().all())
+
+
+async def total_tokens_for_org(session: AsyncSession, org_id: uuid.UUID) -> int:
+    """Cumulative tokens across the org's runs (for tenant-budget admission control).
+
+    RLS already scopes to the active org; the explicit predicate keeps intent clear.
+    """
+    result = await session.execute(
+        select(func.coalesce(func.sum(ReportRun.tokens), 0)).where(ReportRun.org_id == org_id)
+    )
+    return int(result.scalar_one() or 0)
 
 
 def can_transition(current: str, target: str) -> bool:
@@ -74,6 +85,7 @@ async def finalize(
     verdict: str,
     coverage: dict[str, Any],
     trust_signals: dict[str, Any] | None,
+    confidence_band: str | None = None,
     tokens: int,
     cost_usd: Decimal,
 ) -> ReportRun:
@@ -82,6 +94,7 @@ async def finalize(
     run.verdict = verdict
     run.coverage = coverage
     run.trust_signals = trust_signals
+    run.confidence_band = confidence_band
     run.tokens = tokens
     run.cost_usd = cost_usd
     run.finished_at = now_utc()

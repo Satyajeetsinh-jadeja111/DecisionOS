@@ -115,6 +115,9 @@ class Settings(BaseSettings):
     # --- Cost governance (ADR-0016, [09]) ---
     # Per-run token budget; the gateway/pipeline fails a run that would exceed it.
     run_max_tokens: int = 200_000
+    # Cumulative per-org (tenant) token budget — admission control at run creation
+    # returns 402 when exhausted (M3 cost governance, [09]).
+    tenant_run_token_budget: int = 5_000_000
     # Estimated price per 1K tokens (USD) by model, "input,output". Best-effort
     # display only — verify against Google's current pricing. Unknown models → 0.
     llm_price_per_1k: dict[str, str] = {

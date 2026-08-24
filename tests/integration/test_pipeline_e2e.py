@@ -96,6 +96,18 @@ async def test_full_property_flow() -> None:
         assert run["confidence_band"] in {"high", "medium", "low", "insufficient"}
         assert "epistemics" in content
         assert all(e.get("kind") in {"fact", "inference"} for e in content["evidence"])
+        # M2.2: LLM-authored explanation node — present, honestly sourced, no
+        # hallucinated citations. With the fake provider the source is the honest
+        # deterministic fallback; every citation must reference a real evidence id.
+        assert content["explanation_source"] in {"llm", "deterministic"}
+        exp = content["explanation"]
+        assert exp and exp["executive_summary"]
+        evidence_ids = {e["id"] for e in evidence}
+        cited = {
+            cid for item in exp["key_findings"] + exp["conflicts"] for cid in item["evidence_ids"]
+        }
+        assert cited, "the explanation cites at least one piece of evidence"
+        assert cited <= evidence_ids, "every citation references real supplied evidence"
 
         out = await ac.post(
             f"/v1/runs/{run_id}/outcome",

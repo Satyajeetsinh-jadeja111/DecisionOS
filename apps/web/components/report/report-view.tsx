@@ -1,4 +1,4 @@
-import type { ReportContent } from "../../lib/api";
+import type { ReportContent, ReportExplanation } from "../../lib/api";
 import { verdictLabel, verdictTone } from "../../lib/format";
 import { Badge } from "../ui/badge";
 import { SourceBadge } from "../ui/badge";
@@ -40,6 +40,80 @@ interface EvidenceRow {
   statement?: string;
   source_tier?: string | null;
   checklist_item?: string;
+}
+
+/** LLM-authored, citation-validated explanation — with an honest provenance badge.
+ * "llm" only when the model produced schema- and citation-valid output; otherwise the
+ * deterministic fallback authored it (this is the local/fake-provider default). */
+function Reasoning({
+  explanation,
+  source,
+}: {
+  explanation: ReportExplanation;
+  source?: "llm" | "deterministic";
+}): JSX.Element {
+  const authored = source === "llm";
+  const cites = (ids: string[]): JSX.Element | null =>
+    ids.length ? (
+      <span className="ml-1 font-mono text-[10.5px] text-faint">
+        [{ids.map((id) => id.slice(0, 8)).join(", ")}]
+      </span>
+    ) : null;
+
+  return (
+    <Section title="Reasoning &amp; Explainability">
+      <div className="mb-4">
+        <Badge tone={authored ? "success" : "muted"}>
+          {authored ? "Authored by Gemini (schema + citation validated)" : "Deterministic explanation"}
+        </Badge>
+        {!authored ? (
+          <p className="mt-2 text-[12.5px] leading-relaxed text-faint">
+            Generated deterministically from validated evidence (the active provider did not
+            return a citation-valid explanation). Every statement below cites real evidence.
+          </p>
+        ) : null}
+      </div>
+
+      {explanation.executive_summary ? (
+        <p className="mb-4 text-[14.5px] leading-relaxed text-text/90">
+          {explanation.executive_summary}
+        </p>
+      ) : null}
+
+      {explanation.key_findings.length > 0 ? (
+        <ul className="space-y-2">
+          {explanation.key_findings.map((f, i) => (
+            <li key={i} className="flex gap-2.5 text-[14px] leading-relaxed text-text/90">
+              <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-gold" />
+              <span>
+                {f.statement}
+                {cites(f.evidence_ids)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      {explanation.conflicts.length > 0 ? (
+        <div className="mt-4">
+          <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-danger">
+            Conflicting signals
+          </div>
+          <ul className="space-y-2">
+            {explanation.conflicts.map((c, i) => (
+              <li key={i} className="flex gap-2.5 text-[14px] leading-relaxed text-text/90">
+                <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-danger" />
+                <span>
+                  {c.statement}
+                  {cites(c.evidence_ids)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </Section>
+  );
 }
 
 /** Editorial, printable intelligence report rendered entirely from backend content. */
@@ -86,6 +160,10 @@ export function ReportView({
         <Section title="Executive Summary">
           <p className="text-[15px] leading-relaxed text-text/90">{content.executive_summary}</p>
         </Section>
+      ) : null}
+
+      {content.explanation ? (
+        <Reasoning explanation={content.explanation} source={content.explanation_source} />
       ) : null}
 
       <Section title="Key Findings">

@@ -28,6 +28,7 @@ from app.core.config import get_settings
 from app.core.enums import RUN_TERMINAL
 from app.cost import BudgetExceededError, estimate_cost_usd
 from app.domain import get_domain
+from app.explain import EvidenceItem, ExplainContext, generate_explanation
 from app.llm_gateway import LLMRequest, ModelTier, get_gateway
 from app.pipeline import planner, reasoning, report, research
 from app.pipeline.schemas import VerdictOut
@@ -335,6 +336,7 @@ async def _do_reporting(ctx: _Ctx) -> None:
                     "stance": c.stance or "for",
                     "evidence": [
                         {
+                            "id": str(e.id),
                             "statement": e.statement,
                             "source_tier": e.source_tier,
                             "license": e.license,
@@ -365,6 +367,30 @@ async def _do_reporting(ctx: _Ctx) -> None:
         resp.usage.model, resp.usage.input_tokens, resp.usage.output_tokens
     )
 
+    # 2b. Schema-validated, citation-checked explanation (M2.2). The verdict/band are
+    # already fixed by the Trust engine; the model only explains. Invalid/hallucinated-
+    # citation output is repaired once, then falls back to a deterministic explanation.
+    band = str(checkpoint.get("confidence_band", "insufficient"))
+    explain_ctx = ExplainContext(
+        subject_label=str(ctx.subject.get("address", ctx.title)),
+        verdict=verdict,
+        confidence_band=band,
+        coverage_missing=list(coverage.get("missing_items", [])),
+        evidence=[
+            EvidenceItem(
+                id=ev["id"],
+                statement=ev["statement"],
+                checklist_item=c.get("checklist_item"),
+                source_tier=ev.get("source_tier"),
+                stance=c.get("stance", "for"),
+            )
+            for c in claims_payload
+            for ev in c["evidence"]
+        ],
+    )
+    explain = await generate_explanation(gateway, explain_ctx)
+    explain_cost = estimate_cost_usd(explain.model, explain.input_tokens, explain.output_tokens)
+
     content = report.build_content(
         subject=ctx.subject,
         title=ctx.title,
@@ -373,6 +399,8 @@ async def _do_reporting(ctx: _Ctx) -> None:
         executive_summary=exec_summary,
         coverage=coverage,
         claims=claims_payload,
+        explanation=explain.explanation.model_dump(),
+        explanation_source=explain.source,
     )
 
     # 3. Persist report + advance (atomic).
@@ -382,6 +410,7 @@ async def _do_reporting(ctx: _Ctx) -> None:
             return
         await reports_repo.add(s, run_id=ctx.run_id, org_id=ctx.org_id, content=content, version=1)
         await _add_usage(run, summary_tokens, summary_cost)
+        await _add_usage(run, explain.total_tokens, explain_cost)
         await _check_budget(run.tokens or 0)
         await runs_repo.advance(s, run, "reporting", stage="reporting")
         await events_repo.append(

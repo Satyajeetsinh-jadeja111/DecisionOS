@@ -13,6 +13,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **M2.2 — schema-validated Gemini explainability (completes the intelligence loop).**
+  A new `app/explain` layer turns the deterministic verdict + supplied evidence into an
+  **LLM-authored explanation** with a strict Pydantic schema, **citation validation**
+  (every cited id must exist — hallucinated citations are rejected), a bounded prompt
+  context with the safety trust-boundary around retrieved evidence, and a
+  **repair-once-then-deterministic-fallback** contract (invalid model output is never
+  accepted and never blocks the run). The Trust engine stays authoritative over the
+  verdict/band; the report now carries the explanation and an **honest**
+  `explanation_source` (`llm` vs `deterministic`). The editorial report view renders it
+  with a provenance badge and per-finding evidence citations. With the fake provider the
+  explanation is the deterministic fallback (reported as such). Adds `tests/test_explain.py`
+  (8 units) and E2E citation-validity assertions. (See
+  [development-log.md](docs-v2/development-log.md).)
 - **M4 billing + product surfaces.** Provider-independent billing boundary
   (`app/billing`) with a Free/Pro/Team/Enterprise plan catalog + token quotas and a
   mock provider that never fakes payments; **plan-based run admission (402)**; a

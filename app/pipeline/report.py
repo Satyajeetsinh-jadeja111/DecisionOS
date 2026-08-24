@@ -23,6 +23,8 @@ def build_content(
     executive_summary: str,
     coverage: dict[str, Any],
     claims: list[dict[str, Any]],
+    explanation: dict[str, Any] | None = None,
+    explanation_source: str = "deterministic",
 ) -> dict[str, Any]:
     for_claims = [c for c in claims if c["stance"] == "for"]
     against_claims = [c for c in claims if c["stance"] == "against"]
@@ -73,6 +75,11 @@ def build_content(
         "risks": [c["statement"] for c in against_claims],
         "recommended_next_actions": next_actions,
         "coverage": coverage,
+        # LLM-authored, citation-validated explanation (M2.2). ``explanation_source``
+        # is honest: "llm" only when the model produced schema- and citation-valid
+        # output; "deterministic" when we fell back (incl. the fake provider).
+        "explanation": explanation,
+        "explanation_source": explanation_source,
         # Epistemic breakdown for the Explainability UI.
         "epistemics": {
             FACT: sum(1 for e in evidence_flat if e["kind"] == FACT),

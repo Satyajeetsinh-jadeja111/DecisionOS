@@ -119,6 +119,14 @@ class Settings(BaseSettings):
     # not define a limit. Plans (app/billing) are the primary quota source (M3/M4).
     tenant_run_token_budget: int = 5_000_000
 
+    # --- Real connector API keys (business-location domain) ---
+    # Blank by default → those connectors report "not configured" and the pipeline
+    # falls back to the illustrative stubs. Set a key to enable a real data source.
+    # Server-side only; from the secret store in prod; never exposed to apps/web.
+    places_api_key: SecretStr | None = None  # traffic + competition (e.g. Places/Maps)
+    demographics_api_key: SecretStr | None = None  # area purchasing power / census
+    listings_api_key: SecretStr | None = None  # commercial rent/sale listings
+
     # --- Billing (M4) — provider-independent; blank = mock/dev (never charges) ---
     # Server-side only; from the secret store in prod; never exposed to apps/web.
     stripe_secret_key: SecretStr | None = None

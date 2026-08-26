@@ -18,7 +18,9 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any
 
-from app.core.enums import VERDICTS
+# The verdict space is passed in per-domain; "insufficient_evidence" is the shared
+# sentinel every domain includes as the last element of its verdict tuple.
+_INSUFFICIENT = "insufficient_evidence"
 
 
 @dataclass
@@ -39,6 +41,10 @@ class ClaimSpec:
 
 
 def _is_risky(checklist_item: str, value: dict[str, Any]) -> bool:
+    # Generic, domain-agnostic risk flag a connector can set on any finding.
+    if value.get("_risk") is True:
+        return True
+    # Property-specific signals (kept for the property domain's stub connectors).
     if checklist_item == "hazard_flood" and value.get("flood_risk") == "high":
         return True
     return checklist_item == "encumbrances_liens" and int(value.get("liens", 0) or 0) > 0
@@ -93,13 +99,19 @@ def trust_signals(coverage: dict[str, Any], specs: list[ClaimSpec]) -> dict[str,
 
 
 def build_verdict_prompt(
-    subject: dict[str, Any], specs: list[ClaimSpec], coverage: dict[str, Any]
+    subject: dict[str, Any],
+    specs: list[ClaimSpec],
+    coverage: dict[str, Any],
+    *,
+    verdicts: tuple[str, ...],
+    question: str,
 ) -> str:
+    space = "|".join(verdicts)
+    subject_label = subject.get("address") or subject.get("location") or "unknown"
     lines = [
-        "You are assessing whether to buy a property. Return JSON only:",
-        '{"verdict": "<buy|buy_with_caution|do_not_buy|insufficient_evidence>", '
-        '"rationale": "<one sentence>"}',
-        f"Subject: {subject.get('address', 'unknown')}",
+        f"You are assessing {question}. Return JSON only:",
+        f'{{"verdict": "<{space}>", "rationale": "<one sentence>"}}',
+        f"Subject: {subject_label}",
         f"Critical coverage: {coverage['critical_met']}/{coverage['critical_total']}.",
         "Findings:",
     ]
@@ -108,15 +120,27 @@ def build_verdict_prompt(
 
 
 def choose_verdict(
-    coverage: dict[str, Any], specs: list[ClaimSpec], model_verdict: str, critical_items: set[str]
+    coverage: dict[str, Any],
+    specs: list[ClaimSpec],
+    model_verdict: str,
+    critical_items: set[str],
+    *,
+    verdicts: tuple[str, ...],
 ) -> str:
-    """Reconcile the model's verdict with the deterministic safety gates."""
+    """Reconcile the model's verdict with the deterministic safety gates.
+
+    Convention (see DomainConfig.verdicts): ``verdicts[0]`` is the best/positive
+    verdict and ``verdicts[1]`` is the caution verdict. A missing critical item forces
+    ``insufficient_evidence``; an "against" claim on a critical item blocks the model
+    from returning the top positive verdict (no unsupported optimism).
+    """
     if not coverage["complete"]:
-        return "insufficient_evidence"
-    verdict = model_verdict if model_verdict in VERDICTS else "buy_with_caution"
+        return _INSUFFICIENT
+    caution = verdicts[1] if len(verdicts) > 1 else verdicts[0]
+    verdict = model_verdict if model_verdict in verdicts else caution
     against_critical = any(
         s.stance == "against" and s.checklist_item in critical_items for s in specs
     )
-    if against_critical and verdict == "buy":
-        verdict = "buy_with_caution"
+    if against_critical and verdict == verdicts[0]:
+        verdict = caution
     return verdict

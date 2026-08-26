@@ -13,7 +13,7 @@ from app.connectors import ConnectorResult, run_connectors
 from app.connectors.base import ConnectorError
 from app.connectors.registry import default_connectors
 from app.connectors.stub import HazardStub, OwnershipRegistryStub, ValuationStub
-from app.core.enums import RUN_TRANSITIONS
+from app.core.enums import RUN_TRANSITIONS, VERDICTS
 from app.cost import UsageAccumulator, estimate_cost_usd
 from app.domain import get_domain
 from app.pipeline import planner, report
@@ -140,7 +140,10 @@ def test_verdict_gate_forces_insufficient_when_uncovered() -> None:
     }
     coverage = compute_coverage(critical, _views(missing={"valuation"}))
     specs = build_claim_specs(_views(missing={"valuation"}))
-    assert choose_verdict(coverage, specs, "buy", critical) == "insufficient_evidence"
+    assert (
+        choose_verdict(coverage, specs, "buy", critical, verdicts=VERDICTS)
+        == "insufficient_evidence"
+    )
 
 
 def test_verdict_gate_downgrades_buy_when_critical_risk() -> None:
@@ -154,7 +157,7 @@ def test_verdict_gate_downgrades_buy_when_critical_risk() -> None:
     coverage = compute_coverage(critical, _views(risky_flood=True))
     specs = build_claim_specs(_views(risky_flood=True))
     # Model over-optimistically says "buy" → gate downgrades to buy_with_caution.
-    assert choose_verdict(coverage, specs, "buy", critical) == "buy_with_caution"
+    assert choose_verdict(coverage, specs, "buy", critical, verdicts=VERDICTS) == "buy_with_caution"
 
 
 def test_verdict_accepts_model_when_no_critical_risk() -> None:
@@ -167,7 +170,7 @@ def test_verdict_accepts_model_when_no_critical_risk() -> None:
     }
     coverage = compute_coverage(critical, _views())
     specs = build_claim_specs(_views())
-    assert choose_verdict(coverage, specs, "buy", critical) == "buy"
+    assert choose_verdict(coverage, specs, "buy", critical, verdicts=VERDICTS) == "buy"
 
 
 # ---------------------------------------------------------------- report

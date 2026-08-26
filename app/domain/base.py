@@ -28,8 +28,14 @@ class DomainConfig:
     intake_model: type[BaseModel]
     subject_builder: Callable[[Any], dict[str, Any]]
     checklist: tuple[ChecklistItem, ...]
+    # Ordered verdict space: [0] = best/positive, [1] = caution, last = the
+    # ``insufficient_evidence`` sentinel. Read by the Reasoning role (domain-aware).
     verdicts: tuple[str, ...]
     report_sections: tuple[str, ...]
+    # One-line framing of the decision, injected into the verdict prompt so the model
+    # reasons about the right question (e.g. "whether to buy this property"). Defaults
+    # empty for back-compat.
+    question: str = ""
 
     def validate_inputs(self, raw: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
         """Validate raw intake → (normalized inputs, subject).

@@ -13,6 +13,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Business-Location Advisor — a second decision domain.** "Should I start *this
+  business* at *this location*?" plugs into the existing engine (pipeline → connectors
+  → evidence → trust → explanation → verdict → report). New `business_location`
+  `DomainConfig` with an 8-item research checklist (foot/vehicle traffic, area
+  purchasing power, competition, available property for rent/sale, rent & operating
+  costs, staffing, zoning/licences, accessibility) and its own verdict space
+  (`go` / `go_with_caution` / `not_advised`). The Reasoning role is now **domain-aware**
+  (verdict space + question), risk detection generalized via a `_risk` flag, and the DB
+  `verdict` CHECK constraint widened (migration 0005, reversible). Ships **illustrative,
+  clearly-labelled** offline connectors (deterministic placeholders — never presented as
+  real data) plus a **real-connector scaffold** (`app/connectors/real`, SSRF/egress-
+  guarded, API-key-gated: Places/Maps, demographics, listings) that degrades to the
+  stubs until keys are configured. Frontend: the create-decision wizard offers both
+  domains and business verdict labels. Adds unit + E2E tests; the whole flow is verified
+  end-to-end in the running stack.
 - **M2.2 — schema-validated Gemini explainability (completes the intelligence loop).**
   A new `app/explain` layer turns the deterministic verdict + supplied evidence into an
   **LLM-authored explanation** with a strict Pydantic schema, **citation validation**

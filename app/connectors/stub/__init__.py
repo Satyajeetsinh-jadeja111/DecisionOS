@@ -9,8 +9,24 @@ allow-list + LLM extraction) arrive in M3. Output is a pure function of the subj
 
 from __future__ import annotations
 
+from app.connectors.stub.business import (
+    CommercialPropertyStub,
+    CompetitionStub,
+    LocationInsightsStub,
+    WorkforceRegulatoryStub,
+    business_stub_connectors,
+)
 from app.connectors.stub.hazard import HazardStub
 from app.connectors.stub.ownership import OwnershipRegistryStub
 from app.connectors.stub.valuation import ValuationStub
 
-__all__ = ["HazardStub", "OwnershipRegistryStub", "ValuationStub"]
+__all__ = [
+    "CommercialPropertyStub",
+    "CompetitionStub",
+    "HazardStub",
+    "LocationInsightsStub",
+    "OwnershipRegistryStub",
+    "ValuationStub",
+    "WorkforceRegulatoryStub",
+    "business_stub_connectors",
+]

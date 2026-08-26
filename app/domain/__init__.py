@@ -7,9 +7,13 @@ an SDK. Other packages resolve domains via ``get_domain(key)``.
 from __future__ import annotations
 
 from app.domain.base import ChecklistItem, DomainConfig
+from app.domain.business_location import BUSINESS_LOCATION
 from app.domain.property import PROPERTY
 
-_DOMAINS: dict[str, DomainConfig] = {PROPERTY.key: PROPERTY}
+_DOMAINS: dict[str, DomainConfig] = {
+    PROPERTY.key: PROPERTY,
+    BUSINESS_LOCATION.key: BUSINESS_LOCATION,
+}
 
 
 def get_domain(key: str) -> DomainConfig:
@@ -21,4 +25,11 @@ def domain_keys() -> tuple[str, ...]:
     return tuple(_DOMAINS)
 
 
-__all__ = ["PROPERTY", "ChecklistItem", "DomainConfig", "domain_keys", "get_domain"]
+__all__ = [
+    "BUSINESS_LOCATION",
+    "PROPERTY",
+    "ChecklistItem",
+    "DomainConfig",
+    "domain_keys",
+    "get_domain",
+]

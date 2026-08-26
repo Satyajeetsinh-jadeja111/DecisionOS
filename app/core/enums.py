@@ -19,8 +19,21 @@ RUN_STATUSES: tuple[str, ...] = (
     "cancelled",
 )
 
-# report_run.verdict ([11] Verdict enum) — MVP property verdict space; nullable in DB.
+# report_run.verdict ([11] Verdict enum) — nullable in DB. Each domain declares its
+# own ordered verdict space with the convention: [0] = best/positive, [1] = caution,
+# and the last element is always the "insufficient_evidence" sentinel.
 VERDICTS: tuple[str, ...] = ("buy", "buy_with_caution", "do_not_buy", "insufficient_evidence")
+
+# Business-location domain verdict space (same shape/convention as VERDICTS).
+BUSINESS_VERDICTS: tuple[str, ...] = (
+    "go",
+    "go_with_caution",
+    "not_advised",
+    "insufficient_evidence",
+)
+
+# Union of every domain's verdict space — the DB CHECK constraint allows any of these.
+ALL_VERDICTS: tuple[str, ...] = tuple(dict.fromkeys(VERDICTS + BUSINESS_VERDICTS))
 
 # report_run.confidence_band ([06], [11] ConfidenceBand) — nullable in DB.
 CONFIDENCE_BANDS: tuple[str, ...] = ("high", "medium", "low", "insufficient")

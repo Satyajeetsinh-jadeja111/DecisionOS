@@ -55,6 +55,8 @@ class _Ctx:
     subject: dict[str, Any]
     title: str
     critical_items: set[str] = field(default_factory=set)
+    verdicts: tuple[str, ...] = ()
+    question: str = ""
 
 
 async def _publish(run_id: uuid.UUID, event: str, data: dict[str, Any]) -> None:
@@ -125,6 +127,8 @@ async def _load_context(run_id: uuid.UUID, org_id: uuid.UUID) -> _Ctx | None:
             subject=dict(decision.subject or {}),
             title=decision.title,
             critical_items={i.key for i in domain.checklist if i.critical},
+            verdicts=domain.verdicts,
+            question=domain.question,
         )
 
 
@@ -253,7 +257,9 @@ async def _do_reasoning(ctx: _Ctx) -> None:
     verdict_cost = Decimal("0.0000")
     if coverage["complete"]:
         gateway = get_gateway()
-        prompt = reasoning.build_verdict_prompt(ctx.subject, specs, coverage)
+        prompt = reasoning.build_verdict_prompt(
+            ctx.subject, specs, coverage, verdicts=ctx.verdicts, question=ctx.question
+        )
         resp = await gateway.complete(
             LLMRequest(
                 tier=ModelTier.STRONG, prompt=prompt, run_id=str(ctx.run_id), purpose="verdict"
@@ -269,7 +275,9 @@ async def _do_reasoning(ctx: _Ctx) -> None:
     else:
         model_verdict = "insufficient_evidence"
         rationale = "Insufficient evidence: one or more critical items are uncovered."
-    verdict = reasoning.choose_verdict(coverage, specs, model_verdict, ctx.critical_items)
+    verdict = reasoning.choose_verdict(
+        coverage, specs, model_verdict, ctx.critical_items, verdicts=ctx.verdicts
+    )
 
     # 3. Persist claims + links + checkpoint, advance status (atomic).
     async with tenant_session(org_id=ctx.org_id) as s:
@@ -352,9 +360,10 @@ async def _do_reporting(ctx: _Ctx) -> None:
 
     # 2. Executive summary via the gateway (outside txn).
     gateway = get_gateway()
+    subject_label = str(ctx.subject.get("address") or ctx.subject.get("location") or ctx.title)
     summary_prompt = (
-        f"Write a 2-sentence executive summary for a property decision on "
-        f"{ctx.subject.get('address', 'the property')}. Verdict: {verdict}."
+        f"Write a 2-sentence executive summary for a decision on {subject_label} "
+        f"({ctx.question or 'the decision'}). Verdict: {verdict}."
     )
     resp = await gateway.complete(
         LLMRequest(

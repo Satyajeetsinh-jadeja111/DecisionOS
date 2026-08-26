@@ -25,16 +25,22 @@ export function formatDate(iso: string | null | undefined): string {
   });
 }
 
-const VERDICT_LABELS: Record<Verdict, string> = {
+const VERDICT_LABELS: Record<string, string> = {
+  // Property domain
   buy: "Buy",
   buy_with_caution: "Buy with caution",
   do_not_buy: "Do not buy",
+  // Business-location domain
+  go: "Go",
+  go_with_caution: "Proceed with caution",
+  not_advised: "Not advised",
+  // Shared
   insufficient_evidence: "Insufficient evidence",
 };
 
 export function verdictLabel(v: string | null | undefined): string {
   if (!v) return "Not yet analyzed";
-  return VERDICT_LABELS[v as Verdict] ?? v;
+  return VERDICT_LABELS[v] ?? v;
 }
 
 export type Tone = "gold" | "blue" | "cyan" | "success" | "warning" | "danger" | "muted";
@@ -42,10 +48,13 @@ export type Tone = "gold" | "blue" | "cyan" | "success" | "warning" | "danger" |
 export function verdictTone(v: string | null | undefined): Tone {
   switch (v) {
     case "buy":
+    case "go":
       return "success";
     case "buy_with_caution":
+    case "go_with_caution":
       return "gold";
     case "do_not_buy":
+    case "not_advised":
       return "danger";
     case "insufficient_evidence":
       return "muted";
@@ -67,6 +76,15 @@ const CHECKLIST_LABELS: Record<string, string> = {
   valuation: "Valuation",
   local_context: "Local Context",
   news_legal_events: "News / Legal Events",
+  // Business-location domain
+  foot_traffic: "Foot / Vehicle Traffic",
+  purchasing_power: "Area Purchasing Power",
+  competition: "Nearby Competition",
+  property_availability: "Available Property",
+  operating_costs: "Rent & Operating Costs",
+  staffing: "Staffing / Labour",
+  regulatory: "Zoning / Licences",
+  accessibility: "Access / Parking / Transit",
 };
 
 export function checklistLabel(key: string | null | undefined): string {

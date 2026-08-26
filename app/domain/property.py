@@ -68,4 +68,5 @@ PROPERTY = DomainConfig(
     checklist=_CHECKLIST,
     verdicts=VERDICTS,
     report_sections=_REPORT_SECTIONS,
+    question="whether to buy this property",
 )

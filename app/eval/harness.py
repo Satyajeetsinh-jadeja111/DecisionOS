@@ -170,7 +170,7 @@ def _run_case(case: dict[str, Any]) -> dict[str, Any]:
         coverage, [f["tier"] for f in findings], conflicts, against_critical
     )
     model_verdict = "buy" if coverage["complete"] else "insufficient_evidence"
-    verdict = reasoning.choose_verdict(coverage, specs, model_verdict, _CRITICAL)
+    verdict = reasoning.choose_verdict(coverage, specs, model_verdict, _CRITICAL, verdicts=VERDICTS)
 
     claims_payload = [
         {

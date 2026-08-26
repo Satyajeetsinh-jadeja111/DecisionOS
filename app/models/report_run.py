@@ -15,11 +15,12 @@ from sqlalchemy import CheckConstraint, ForeignKey, Numeric
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.enums import CONFIDENCE_BANDS, RUN_STATUSES, VERDICTS
+from app.core.enums import ALL_VERDICTS, CONFIDENCE_BANDS, RUN_STATUSES
 from app.models.base import Base, CreatedAtMixin, UUIDPKMixin
 
 _STATUS = ", ".join(f"'{v}'" for v in RUN_STATUSES)
-_VERDICT = ", ".join(f"'{v}'" for v in VERDICTS)
+# Allow every domain's verdict space (property + business + …); nullable until set.
+_VERDICT = ", ".join(f"'{v}'" for v in ALL_VERDICTS)
 _BAND = ", ".join(f"'{v}'" for v in CONFIDENCE_BANDS)
 
 

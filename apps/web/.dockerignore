@@ -1,0 +1,25 @@
+# The web image installs dependencies deterministically in its own `deps` stage
+# (`npm ci` on node:20). Without this file, `COPY . .` in the builder stage would
+# clobber those node_modules with the host's (a different node/npm build), which
+# ships a duplicate/mismatched React and breaks React context during SSR prerender
+# ("useAuth must be used within <AuthProvider>"). Keep the build context to source.
+node_modules
+.next
+out
+
+# Local tooling / VCS / logs
+.git
+.gitignore
+*.log
+npm-debug.log*
+.DS_Store
+
+# Never ship env files (NEXT_PUBLIC_* comes from the build ARG); keep the example.
+.env
+.env.*
+!.env.example
+
+# Not needed inside the image
+Dockerfile
+.dockerignore
+README.md

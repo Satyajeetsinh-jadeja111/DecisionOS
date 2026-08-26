@@ -14,10 +14,13 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
-parts/
-sdist/
+# Root-anchored: these are Python build artifacts at the repo root. Without the
+# leading slash, "lib/" also swallowed the Next.js frontend source (apps/web/lib),
+# leaving the web app unbuildable from a fresh clone.
+/lib/
+/lib64/
+/parts/
+/sdist/
 var/
 wheels/
 share/python-wheels/

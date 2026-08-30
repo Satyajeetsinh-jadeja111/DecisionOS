@@ -81,7 +81,7 @@ export default function LandingPage(): JSX.Element {
       <section className="mx-auto grid max-w-[1200px] items-center gap-8 px-6 pb-28 pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:pt-24">
         <div>
           <Eyebrow>Decision Intelligence</Eyebrow>
-          <h1 className="font-serif text-[clamp(2.8rem,7vw,5.4rem)] font-normal leading-[0.98] tracking-[-0.01em] text-text">
+          <h1 className="font-serif text-[clamp(2.6rem,6.4vw,5rem)] font-semibold leading-[0.95] tracking-[-0.035em] text-text">
             <RevealLines lines={["Know why", "you should decide."]} />
           </h1>
           <Reveal delay={0.35}>

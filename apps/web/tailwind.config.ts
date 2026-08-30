@@ -31,7 +31,10 @@ const config: Config = {
       },
       fontFamily: {
         sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
-        serif: ["Instrument Serif", "ui-serif", "Georgia", "serif"],
+        // "serif" now maps to a modern grotesk display face (Space Grotesk) so every
+        // heading reads like a contemporary SaaS product, not editorial. Falls back to
+        // Inter/system sans if the font CDN is unreachable.
+        serif: ["Space Grotesk", "Inter", "ui-sans-serif", "system-ui", "sans-serif"],
         mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       borderRadius: { sm: "8px", DEFAULT: "12px", md: "12px", lg: "18px", xl: "22px" },

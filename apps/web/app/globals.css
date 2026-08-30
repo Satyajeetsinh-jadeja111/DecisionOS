@@ -21,12 +21,12 @@
   --text: 17 24 39;         /* #111827 slate-900 */
   --muted: 71 85 105;       /* #475569 slate-600 */
   --faint: 148 163 184;     /* #94A3B8 slate-400 */
-  --gold: 154 114 40;       /* #9A7228 refined bronze (AA on white) */
+  --gold: 154 114 40;       /* #9A7228 refined bronze (brand accent, AA on white) */
   --gold-soft: 190 150 80;
   --gold-deep: 120 86 28;
-  --blue: 13 148 136;       /* #0D9488 teal (interactive / info) */
-  --cyan: 15 118 110;       /* #0F766E teal (live / real-time) */
-  --success: 21 128 61;     /* #157A3D green */
+  --blue: 5 150 105;        /* #059669 emerald (interactive / info) — NO blue */
+  --cyan: 16 185 129;       /* #10B981 emerald (live / real-time) */
+  --success: 21 128 61;     /* #157A3D forest green (positive / go) */
   --warning: 180 83 9;      /* #B45309 amber */
   --danger: 185 28 28;      /* #B91C1C red */
   /* Soft, clean elevation for the light corporate theme. */
@@ -49,8 +49,8 @@
   --gold: 232 197 128;      /* #E8C580 champagne (primary) */
   --gold-soft: 244 220 168; /* #F4DCA8 champagne highlight */
   --gold-deep: 166 129 62;  /* #A6813E champagne shadow */
-  --blue: 85 197 178;       /* #55C5B2 jade (interactive / info) */
-  --cyan: 122 218 199;      /* #7ADAC7 mint (live / real-time) */
+  --blue: 52 211 153;       /* #34D399 emerald (interactive / info) — NO blue */
+  --cyan: 110 231 183;      /* #6EE7B7 emerald (live / real-time) */
   --success: 98 201 154;    /* #62C99A */
   --warning: 228 173 98;    /* #E4AD62 */
   --danger: 217 107 107;    /* #D96B6B garnet */
@@ -120,7 +120,7 @@ body > * {
 /* Utility layers ------------------------------------------------------------- */
 @layer components {
   .panel {
-    @apply rounded-lg border bg-surface/70 shadow-panel backdrop-blur-sm;
+    @apply rounded-lg border bg-surface shadow-panel;
   }
   .hairline {
     background-image: linear-gradient(

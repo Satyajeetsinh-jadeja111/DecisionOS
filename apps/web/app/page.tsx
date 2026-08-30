@@ -97,8 +97,10 @@ export default function LandingPage(): JSX.Element {
             </div>
           </Reveal>
           <Reveal delay={0.6}>
-            <div className="mt-12 flex items-center gap-6 text-[12px] text-faint">
+            <div className="mt-12 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-faint">
               <span>Property Intelligence</span>
+              <span className="h-3 w-px bg-border/50" />
+              <span>Business Location</span>
               <span className="h-3 w-px bg-border/50" />
               <span>Evidence-backed</span>
               <span className="h-3 w-px bg-border/50" />
@@ -107,7 +109,8 @@ export default function LandingPage(): JSX.Element {
           </Reveal>
         </div>
         <div className="relative flex justify-center lg:justify-end">
-          <div className="pointer-events-none absolute -inset-10 rounded-full bg-gold/[0.05] blur-3xl" />
+          <div className="pointer-events-none absolute -inset-12 rounded-full bg-[radial-gradient(circle_at_50%_42%,rgb(var(--gold)/0.12),transparent_60%)] blur-2xl" />
+          <div className="pointer-events-none absolute -inset-6 rounded-full bg-[radial-gradient(circle_at_62%_64%,rgb(var(--blue)/0.07),transparent_55%)] blur-2xl" />
           <DecisionCore status="running" size={440} className="max-w-full" />
         </div>
       </section>

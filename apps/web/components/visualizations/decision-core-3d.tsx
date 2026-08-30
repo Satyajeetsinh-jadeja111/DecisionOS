@@ -10,9 +10,9 @@ import type { CoreStatus } from "./decision-core-svg";
 
 // Champagne primary, jade accent — status recolors and re-paces, never garish.
 const HEX: Record<CoreStatus, { core: string; node: string; dim: number; speed: number }> = {
-  idle: { core: "#E8C580", node: "#55C5B2", dim: 1, speed: 1 },
-  running: { core: "#F4DCA8", node: "#7ADAC7", dim: 1, speed: 1.9 },
-  success: { core: "#E8C580", node: "#7ADAC7", dim: 1, speed: 0.7 },
+  idle: { core: "#E8C580", node: "#34D399", dim: 1, speed: 1 },
+  running: { core: "#F4DCA8", node: "#6EE7B7", dim: 1, speed: 1.9 },
+  success: { core: "#E8C580", node: "#6EE7B7", dim: 1, speed: 0.7 },
   warning: { core: "#E4AD62", node: "#E4AD62", dim: 0.85, speed: 0.8 },
   error: { core: "#D96B6B", node: "#D96B6B", dim: 0.55, speed: 0.4 },
 };

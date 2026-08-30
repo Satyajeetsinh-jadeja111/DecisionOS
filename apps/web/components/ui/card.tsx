@@ -14,9 +14,11 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-lg border border-border/50 bg-surface/70 shadow-panel backdrop-blur-sm",
+        // Solid, clean elevation for the light corporate theme; a faint slate border
+        // (global default alpha) + soft shadow does the work — no glassy translucency.
+        "rounded-lg border bg-surface shadow-panel",
         interactive &&
-          "transition-all duration-200 hover:border-gold/30 hover:shadow-glow focus-within:border-gold/30",
+          "transition-all duration-200 hover:-translate-y-0.5 hover:border-gold/40 hover:shadow-glow focus-within:border-gold/40",
         className,
       )}
     >

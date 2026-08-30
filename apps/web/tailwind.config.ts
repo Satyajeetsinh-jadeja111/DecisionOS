@@ -37,7 +37,9 @@ const config: Config = {
       borderRadius: { sm: "8px", DEFAULT: "12px", md: "12px", lg: "18px", xl: "22px" },
       transitionTimingFunction: { editorial: "cubic-bezier(.22,1,.36,1)" },
       boxShadow: {
-        panel: "0 1px 0 rgb(var(--gold) / 0.04) inset, 0 24px 60px -28px rgba(0,0,0,0.7)",
+        // Theme-aware (see --shadow-panel in globals.css): soft + clean on the light
+        // corporate theme, deep on the dark obsidian theme.
+        panel: "var(--shadow-panel)",
         glow: "0 0 0 1px rgb(var(--gold) / 0.22), 0 0 40px -10px rgb(var(--gold) / 0.28)",
         "glow-blue": "0 0 0 1px rgb(var(--blue) / 0.22), 0 0 40px -10px rgb(var(--blue) / 0.28)",
       },

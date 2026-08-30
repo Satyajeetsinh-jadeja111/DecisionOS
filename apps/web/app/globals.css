@@ -3,12 +3,38 @@
 @tailwind utilities;
 
 /* ----------------------------------------------------------------- Design tokens
-   Dark "intelligence" mode is the primary experience; light "professional" mode
-   is designed intentionally (not a mechanical inversion). Values are RGB triplets
-   so Tailwind's <alpha-value> works. */
-/* "Obsidian Intelligence" — obsidian + champagne gold + jade. No blue. Borders are
-   champagne-tinted (dark) / ink-tinted (light) for a warm, editorial frame. */
-:root {
+   Clean corporate light mode is the DEFAULT (bare :root): cool near-white surfaces,
+   slate neutrals, a restrained bronze accent, teal for interactive/live, jade/green
+   for success. Dark "obsidian" mode stays available via the toggle
+   (:root[data-theme="dark"]). Values are RGB triplets so Tailwind's <alpha-value>
+   works. */
+:root,
+:root[data-theme="light"] {
+  --bg: 246 247 249;        /* #F6F7F9 cool off-white page */
+  --bg-2: 240 242 245;      /* #F0F2F5 */
+  --surface: 255 255 255;   /* pure white cards */
+  --elevated: 248 250 252;  /* #F8FAFC */
+  --raised: 255 255 255;
+  --border: 15 23 42;       /* slate ink, applied at low alpha */
+  --border-alpha: 0.1;
+  --border-strong-alpha: 0.16;
+  --text: 17 24 39;         /* #111827 slate-900 */
+  --muted: 71 85 105;       /* #475569 slate-600 */
+  --faint: 148 163 184;     /* #94A3B8 slate-400 */
+  --gold: 154 114 40;       /* #9A7228 refined bronze (AA on white) */
+  --gold-soft: 190 150 80;
+  --gold-deep: 120 86 28;
+  --blue: 13 148 136;       /* #0D9488 teal (interactive / info) */
+  --cyan: 15 118 110;       /* #0F766E teal (live / real-time) */
+  --success: 21 128 61;     /* #157A3D green */
+  --warning: 180 83 9;      /* #B45309 amber */
+  --danger: 185 28 28;      /* #B91C1C red */
+  /* Soft, clean elevation for the light corporate theme. */
+  --shadow-panel: 0 1px 2px rgb(15 23 42 / 0.06), 0 12px 32px -16px rgb(15 23 42 / 0.16);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
   --bg: 8 8 7;              /* #080807 obsidian */
   --bg-2: 11 10 9;          /* #0B0A09 deep background */
   --surface: 18 17 15;      /* #12110F */
@@ -28,30 +54,8 @@
   --success: 98 201 154;    /* #62C99A */
   --warning: 228 173 98;    /* #E4AD62 */
   --danger: 217 107 107;    /* #D96B6B garnet */
+  --shadow-panel: 0 1px 0 rgb(232 197 128 / 0.05) inset, 0 24px 60px -28px rgb(0 0 0 / 0.7);
   color-scheme: dark;
-}
-
-:root[data-theme="light"] {
-  --bg: 243 239 230;        /* #F3EFE6 warm ivory */
-  --bg-2: 248 244 234;      /* #F8F4EA */
-  --surface: 255 253 248;   /* #FFFDF8 */
-  --elevated: 248 244 234;  /* #F8F4EA */
-  --raised: 255 253 248;
-  --border: 29 24 19;       /* ink, applied at low alpha */
-  --border-alpha: 0.12;
-  --border-strong-alpha: 0.2;
-  --text: 29 24 19;         /* #1D1813 ink */
-  --muted: 117 109 98;      /* #756D62 */
-  --faint: 140 131 118;
-  --gold: 166 128 52;       /* #A68034 (AA on ivory) */
-  --gold-soft: 196 156 88;
-  --gold-deep: 130 100 40;
-  --blue: 22 136 120;       /* #168878 jade */
-  --cyan: 22 136 120;
-  --success: 55 141 98;     /* #378D62 */
-  --warning: 185 120 39;    /* #B97827 */
-  --danger: 180 78 78;      /* #B44E4E */
-  color-scheme: light;
 }
 
 * {
@@ -66,9 +70,8 @@ body {
 body {
   position: relative;
   background:
-    radial-gradient(1200px 600px at 50% -18%, rgb(var(--gold) / 0.1), transparent 55%),
-    radial-gradient(760px 520px at 92% 2%, rgb(var(--blue) / 0.05), transparent 52%),
-    radial-gradient(900px 900px at 4% 108%, rgb(var(--gold) / 0.03), transparent 55%),
+    radial-gradient(1100px 560px at 50% -20%, rgb(var(--blue) / 0.045), transparent 58%),
+    radial-gradient(760px 520px at 96% 0%, rgb(var(--gold) / 0.04), transparent 55%),
     rgb(var(--bg));
   background-attachment: fixed;
   color: rgb(var(--text));
@@ -77,8 +80,9 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Atmospheric layer: a faint architectural grid + fine film grain. Extremely low
-   opacity — depth you feel before you notice it. Fixed so it doesn't scroll. */
+/* Atmospheric layer: a fine, cool technical grid. Extremely low opacity — structure
+   you feel before you notice it. Fixed so it doesn't scroll. Film grain (::after) is
+   dark-mode only; on the clean light theme it would read as noise. */
 body::before {
   content: "";
   position: fixed;
@@ -86,11 +90,11 @@ body::before {
   z-index: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(rgb(var(--gold) / 0.028) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(var(--gold) / 0.028) 1px, transparent 1px);
-  background-size: 88px 88px;
-  mask-image: radial-gradient(120% 90% at 50% 0%, #000 30%, transparent 78%);
-  -webkit-mask-image: radial-gradient(120% 90% at 50% 0%, #000 30%, transparent 78%);
+    linear-gradient(rgb(var(--border) / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--border) / 0.035) 1px, transparent 1px);
+  background-size: 76px 76px;
+  mask-image: radial-gradient(120% 92% at 50% 0%, #000 26%, transparent 80%);
+  -webkit-mask-image: radial-gradient(120% 92% at 50% 0%, #000 26%, transparent 80%);
 }
 
 body::after {
@@ -99,8 +103,12 @@ body::after {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.025;
+  opacity: 0;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+:root[data-theme="dark"] body::after {
+  opacity: 0.025;
 }
 
 /* App content sits above the atmosphere. */

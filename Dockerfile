@@ -23,6 +23,11 @@ FROM base AS runtime
 RUN useradd --create-home --uid 1001 appuser
 COPY --from=builder /opt/venv /opt/venv
 COPY --from=builder /app/app ./app
+# Ship the Alembic config so migrations can run from this image — both the
+# documented local step (`docker compose exec api alembic upgrade head`) and the
+# forward-only pre-deploy step (docs-v2/13-devops.md §13.5). The DB URL comes from
+# DECISIONOS_* env via app.migrations.env; alembic.ini only sets script_location.
+COPY alembic.ini ./
 USER appuser
 EXPOSE 8000
 # Health checks are defined PER SERVICE in docker-compose.yml, not baked here:

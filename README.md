@@ -34,6 +34,7 @@ The long-term vision is a multi-domain platform; **V1 deliberately validates one
 
 - [Feature highlights](#feature-highlights)
 - [How it works](#how-it-works)
+- [Why DecisionOS is different](#why-decisionos-is-different)
 - [Tech stack](#tech-stack)
 - [Project status](#project-status)
 - [Quick start (local)](#quick-start-local)
@@ -79,6 +80,41 @@ flowchart LR
 ```
 
 The **api** serves the app and enqueues runs; the **worker** executes runs off a Redis queue with a crash-safe, resumable, stage-atomic state machine. A provider-agnostic **LLM gateway** sits in front of Google Gemini (with a deterministic **fake** provider for local dev and CI, so the whole flow runs with no API key and no spend).
+
+---
+
+## Why DecisionOS is different
+
+A general-purpose AI chatbot is a brilliant improviser: it predicts a fluent answer from what it already absorbed during training. That is exactly the wrong tool for a decision where being **confidently wrong** is the worst outcome. DecisionOS is built the opposite way — as an **accountable decision system**, not a conversational one.
+
+> **The core inversion:** in a normal LLM, the model *is* the answer. In DecisionOS, the model is a **witness and a writer** — it gathers and explains evidence — while the **verdict and the confidence are decided by deterministic code** the model cannot override.
+
+### DecisionOS vs. a regular AI assistant
+
+| | Regular AI chatbot | DecisionOS |
+|---|---|---|
+| **Where answers come from** | The model's trained memory — plausible-sounding recall | **Retrieved evidence**, gathered per-decision; no claim ships without a source |
+| **Who decides the verdict** | The model — it also picks how confident to sound | A **deterministic trust engine** from coverage, source quality, corroboration & conflicts — the model can't change it |
+| **Confidence** | A fluent tone, uncalibrated | Explicit **bands** (High / Medium / Low / **Insufficient**) — it will say _"not enough evidence"_ rather than guess |
+| **Citations** | Often absent or **hallucinated** | **Validated** — every cited id must exist; a bad citation triggers a repair, then a deterministic fallback |
+| **Fact vs. guess** | Blended into one confident paragraph | Each item labelled **FACT** or **INFERENCE**, with conflicts and unknowns surfaced |
+| **Structure** | One prompt, one black-box reply | An auditable **4-role pipeline** (Plan → Research → Reason+Verify → Report), each stage persisted |
+| **Adversarial input** | A malicious web page can hijack the prompt | A **trust boundary** neutralizes injected instructions; a fail-closed **SSRF/egress guard** governs fetches |
+| **Quality** | Assumed; regressions ship silently | **Measured** — an evaluation golden-set gate blocks releases; real-world **outcomes** are captured to calibrate |
+| **Accountability** | Ephemeral chat | Full **provenance & audit trail**, tenant **RLS**, RBAC, per-run cost budgets, shareable read-only reports |
+
+### Where it's stronger
+
+1. **Evidence before opinions.** Every conclusion traces to a source with a **tier (T1/T2/T3)** and provenance. If the evidence isn't there, DecisionOS says so instead of inventing it.
+2. **The model can't grade its own homework.** Verdict and confidence are computed deterministically; the LLM only *explains* them. This removes the single biggest failure mode of AI advice — a fluent answer that's confidently wrong.
+3. **Hallucinated citations can't survive.** Citation validation → one targeted repair → deterministic fallback means an unfounded citation never reaches the report.
+4. **Honest about uncertainty.** An explicit **Insufficient-evidence** outcome is a first-class result, not a failure to paper over.
+5. **Auditable, not a black box.** The four roles, every evidence item, every run event, and the cost of each stage are persisted and inspectable — you can see *why*, not just *what*.
+6. **Secure by construction.** Retrieved content is treated as untrusted data (prompt-injection boundary), outbound fetches are SSRF-guarded, tenants are isolated at the database (RLS), and provider egress is allow-listed.
+7. **It gets better with reality.** Outcome capture plus an evaluation regression gate create a closed quality loop — the system is scored against a golden set and against what actually happened.
+8. **Provider-agnostic & cost-governed.** Gemini sits behind a gateway with a deterministic fake for dev/CI; per-run token budgets and per-tenant quotas keep spend bounded.
+
+> **In one line:** regular AI optimizes for a convincing answer; DecisionOS optimizes for a *trustworthy* one — with the evidence, the reasoning, and the uncertainty all on the table.
 
 ---
 

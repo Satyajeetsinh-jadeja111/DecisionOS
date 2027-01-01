@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 import uuid
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 
 import jwt
 from fastapi import APIRouter, Depends, Header, Request
@@ -215,7 +215,8 @@ async def stream_events(
                 ticks += 1
         finally:
             await pubsub.unsubscribe(event_channel(run_id))
-            await pubsub.aclose()  # type: ignore[no-untyped-call]
+            close_pubsub: Callable[[], Awaitable[None]] = pubsub.aclose
+            await close_pubsub()
 
     return StreamingResponse(gen(), media_type="text/event-stream")
 

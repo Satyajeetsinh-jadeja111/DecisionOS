@@ -40,7 +40,8 @@ class _GenAIClient(Protocol):
     Declaring it as a Protocol lets tests inject a fake client with no SDK present.
     """
 
-    models: Any
+    @property
+    def models(self) -> Any: ...
 
 
 class GeminiProvider:

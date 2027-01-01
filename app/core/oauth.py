@@ -8,8 +8,9 @@ Google is the first concrete provider, but no Google-specific logic leaks outsid
 from __future__ import annotations
 
 import secrets
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Any, Protocol
 from urllib.parse import urlencode
 
 import httpx
@@ -116,9 +117,11 @@ class GoogleOIDCProvider:
             id_token = token_resp.json()["id_token"]
             jwks_resp = await client.get(discovery["jwks_uri"])
             jwks_resp.raise_for_status()
-            keys = JsonWebKey.import_key_set(jwks_resp.json())
+            import_key_set: Callable[[dict[str, Any]], Any] = JsonWebKey.import_key_set
+            keys = import_key_set(jwks_resp.json())
 
-        claims = jwt.decode(id_token, keys)
+        decode: Callable[[str, Any], Any] = jwt.decode
+        claims = decode(id_token, keys)
         claims.validate()  # exp/iat/nbf
         if claims.get("iss") not in (discovery["issuer"],):
             raise ValueError("invalid issuer")
